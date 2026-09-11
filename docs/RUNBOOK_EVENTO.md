@@ -89,3 +89,23 @@ responsable técnico.
 - [ ] Exportar respaldo operativo final.
 - [ ] Revocar/cambiar el PIN de guardia y cerrar sesiones administrativas.
 - [ ] Registrar incidentes, decisiones manuales y pendientes de soporte.
+
+## Página pública después del evento (US-028)
+
+Desde el día siguiente a `evento.fecha` en America/Lima, la portada muestra el
+agradecimiento con el arte oficial y el contacto de `EMAIL_REPLY_TO` (respaldo:
+`arakado@illapasystems.com`). Se retiran formulario y datos Yape, y la API rechaza
+compras nuevas con 409. No requiere migraciones ni cambiar variables para cerrar.
+
+Las URL `/v/[token]` conservan su arte y QR como consulta histórica, con aviso de
+evento finalizado y sin modificar `usado` ni `anulada`. El admin sigue disponible
+para resolver pendientes. Completar la sincronización de puerta según el cierre
+operativo anterior; la portada de cierre no sustituye ese procedimiento.
+
+Fotos y resultados no se publican hasta contar con enlaces confirmados del
+organizador; no hay botones vacíos ni anuncios de una próxima edición.
+
+Verificación local aislada: con Supabase y credenciales locales, ejecutar
+`npx playwright test --config=playwright.cierre.config.ts`. Esta suite cambia
+la fecha del evento local y la restaura al terminar; no ejecutarla a la vez que
+las pruebas de compra. Usa Mailpit y nunca se ejecuta contra producción.

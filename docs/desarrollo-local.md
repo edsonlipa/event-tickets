@@ -138,3 +138,11 @@ panel ofrece `Exportar CSV`, protegido por la misma sesión admin.
 La preparación y aceptación presencial se ejecutan desde
 `docs/RUNBOOK_EVENTO.md`. Sus campos pendientes deben completarse con datos reales
 antes del evento; no colocar secretos ni contraseñas dentro del documento.
+
+## Portada local sin evento
+
+Si aparece «Venta aún no disponible», comprobar que Docker y Supabase estén
+encendidos y que `NEXT_PUBLIC_SUPABASE_URL` en `.env.local` sea
+`http://127.0.0.1:55421` al ejecutar `npm run dev`. Una IP LAN antigua puede
+impedir que el servidor lea `evento`. Tras corregirla, recargar la página; si
+el proceso conserva la configuración anterior, reiniciar `npm run dev`.

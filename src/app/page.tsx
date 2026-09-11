@@ -1,6 +1,7 @@
+import { EventoFinalizado } from "@/components/EventoFinalizado";
 import { FormularioCompra } from "@/components/FormularioCompra";
 import { getDb } from "@/lib/db";
-import { formatearFechaHora } from "@/lib/fecha";
+import { eventoFinalizado, formatearFechaHora } from "@/lib/fecha";
 import { PieDePagina } from "@/components/PieDePagina";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,10 @@ export default async function Home() {
     evento = data;
   } catch {
     // La configuración local aún no existe.
+  }
+
+  if (evento && eventoFinalizado(evento.fecha)) {
+    return <EventoFinalizado evento={evento} correoSoporte={process.env.EMAIL_REPLY_TO?.trim() || "arakado@illapasystems.com"} />;
   }
 
   if (evento) return <FormularioCompra correoSoporte={process.env.EMAIL_REPLY_TO?.trim() || "arakado@illapasystems.com"} evento={{ nombre: evento.nombre, fecha: formatearFechaHora(evento.fecha), lugar: evento.lugar, precioUnitario: Number(evento.precio_unitario), yapeNumero: evento.yape_numero, yapeTitular: evento.yape_titular, yapeQrUrl: evento.yape_qr_url }} />;

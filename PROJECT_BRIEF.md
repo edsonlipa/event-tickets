@@ -723,3 +723,16 @@ primero que se sacrifica si algo se atrasa.
 | El organizador no da abasto revisando ~250 comprobantes | Media | Hoja de contactos con confirmación en lote (§4.2) + regla de confirmar a diario |
 | Una falla transitoria del proveedor deja correos pendientes | Media | Cola de reintento con cron y claims atómicos; el pago no se bloquea y la búsqueda manual en puerta cubre contingencias (§4.3) |
 | El guardia con iPhone no encuentra cómo instalar la PWA | Baja | El link sin instalar funciona igual; mostrar el gesto en la prueba del día 6 |
+
+
+## Decisión de producto — cierre del evento (10/09/2026)
+
+Desde el día siguiente a la fecha del evento en America/Lima, la portada muestra
+agradecimiento, arte oficial, fecha/lugar dinámicos y contacto de soporte. No
+muestra compra ni Yape. Fotos y resultados se agregarán cuando existan enlaces
+confirmados. La API rechaza nuevas compras con 409 sin guardar archivos, registros
+ni enviar correos. Las entradas públicas conservan QR y estado histórico, muestran
+«Evento finalizado» y ya no indican presentar el QR en puerta. Administración y
+consulta de compras permanecen disponibles. Aceptación: recargar portada en móvil
+y escritorio, comprobar rechazo directo de API sin escrituras y releer una entrada
+tras visitarla para verificar que su estado no cambió.

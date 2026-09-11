@@ -29,3 +29,21 @@ test("produce el mismo resultado con procesos configurados en otras zonas", () =
 test("rechaza fechas inválidas", () => {
   assert.throws(() => formatearFecha("fecha-invalida"), RangeError);
 });
+
+test("cierra después del día del evento en Perú, sin depender de la zona del proceso", async () => {
+  const { eventoFinalizado } = await import("../../src/lib/fecha.ts");
+  const zonaOriginal = process.env.TZ;
+  try {
+    for (const zona of ["UTC", "Asia/Tokyo", "Pacific/Auckland"]) {
+      process.env.TZ = zona;
+      assert.equal(eventoFinalizado(EVENTO, "2026-09-05T14:00:00Z"), false);
+      assert.equal(eventoFinalizado(EVENTO, EVENTO), false);
+      assert.equal(eventoFinalizado(EVENTO, "2026-09-07T04:59:59.999Z"), false);
+      assert.equal(eventoFinalizado(EVENTO, "2026-09-07T05:00:00Z"), true);
+      assert.equal(eventoFinalizado(EVENTO, "2026-09-10T14:00:00Z"), true);
+    }
+  } finally {
+    if (zonaOriginal === undefined) delete process.env.TZ;
+    else process.env.TZ = zonaOriginal;
+  }
+});

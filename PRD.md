@@ -395,3 +395,16 @@ Este plan asume que se resuelven antes o durante el día 1. Ver §10 del brief.
 | Aforo máximo | Confirmado | `null`: el evento no tendrá tope configurado en el sistema |
 | Dispositivo de los guardias | Día 5 | Se construye cross-browser igual; solo afecta la linterna |
 | Número de puertas | Día 6 | Se prepara para 2 y se ajusta |
+
+
+## 10. Cierre posterior al evento — US-028
+
+Desde el día siguiente a la fecha del evento en America/Lima, la portada muestra
+agradecimiento, arte oficial, fecha/lugar dinámicos y contacto de soporte. No
+muestra compra ni Yape. Fotos y resultados se agregarán cuando existan enlaces
+confirmados. La API rechaza nuevas compras con 409 sin guardar archivos, registros
+ni enviar correos. Las entradas públicas conservan QR y estado histórico, muestran
+«Evento finalizado» y ya no indican presentar el QR en puerta. Administración y
+consulta de compras permanecen disponibles. Aceptación: recargar portada en móvil
+y escritorio, comprobar rechazo directo de API sin escrituras y releer una entrada
+tras visitarla para verificar que su estado no cambió.

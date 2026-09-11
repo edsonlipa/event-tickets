@@ -1,12 +1,13 @@
 # Estado de implementación
 
-> Actualizado: 5 de septiembre de 2026. Este documento se actualiza en el mismo
+> Actualizado: 10 de septiembre de 2026. Este documento se actualiza en el mismo
 > cambio que cierre o bloquee una historia.
 
 ## Resumen
 
 | Área | Estado |
 |---|---|
+| Cierre del evento | US-028 hecha localmente: portada de agradecimiento con arte oficial, fecha/lugar dinámicos y contacto; cierre desde el día siguiente en America/Lima. API devuelve 409 sin archivos, registros ni correo. Entradas públicas conservan QR y estado histórico con aviso de evento finalizado. Fotos/resultados esperan enlaces reales. 4 unitarias, 3 E2E aislados con recarga y relectura, typecheck, lint y build aprobados; revisión visual móvil aprobada. Pendiente despliegue. |
 | Alcance y PRD | Definidos: II OPEN CHAMPIONSHIP, entrada S/15, 6 de septiembre de 2026 a las 9:00 a. m., Palacio del Deporte José Luis Bustamante y Rivero, Arequipa, sin aforo máximo. |
 | Aplicación Next.js | Scaffold creado, dependencias instaladas y build validado con Webpack. |
 | Supabase local | Operativo y aislado en los puertos 55420–55429. |
@@ -44,6 +45,10 @@
 | Despliegue | Supabase de producción creado y migrado; RLS anónima y bucket privado verificados. El sitio está en producción sobre `openchampionship.illapa.pe`, que reemplaza a `openchampionship.illapasystems.com`; el proyecto Vercel, las variables, el CNAME y HTTPS quedaron operativos. La compra E2E de producción se validó en Mac y iPhone el 2 de septiembre de 2026, incluido el correo con los QR. Falta la puerta en dos celulares y la aprobación para abrir ventas. |
 
 ## Siguiente paso
+
+Desplegar US-028 para que el sitio público muestre el cierre. No requiere
+migraciones ni cambios de configuración. Los pendientes operativos siguientes
+se conservan como historial y no se consideran verificados por este cambio.
 
 La compra E2E de producción ya está validada en Mac y iPhone, con el correo de
 QR recibido, así que el envío real funciona sobre `openchampionship.illapa.pe`.
@@ -98,3 +103,17 @@ septiembre de 2026 a las 9:00 a. m., sin aforo máximo, en el Palacio del Deport
 José Luis Bustamante y Rivero, Arequipa. Yape está configurado con `964197335`,
 titular `Joyce Alessandra Valdivia Paredes` y el QR recibido en
 `/yape-qr.png`, recortado sin reescalado ni regeneración.
+
+## Corrección de conexión local — 10/09/2026
+
+La portada local mostraba «Venta aún no disponible» porque `.env.local` apuntaba
+a una IP LAN anterior de Supabase que agotaba el tiempo de conexión. Se cambió
+únicamente la URL local a `http://127.0.0.1:55421`, sin modificar credenciales ni
+producción. Se releyó `evento` (fecha oficial 6/09/2026) y se solicitó de nuevo
+`http://localhost:3000`: HTTP 200 con agradecimiento y «Evento finalizado», sin
+el fallback. No hubo cambios de código en esta corrección.
+
+Ajuste visual US-028: por solicitud del usuario, el contacto «¿Organizas un
+evento?» se integró dentro de la tarjeta de evento finalizado, después del aviso «La venta de entradas está cerrada», con el correo
+`admin@illapasystems.com` visible y enlazado. Usa fondo crema, borde amarillo, logo pequeño y enlace
+azul para armonizar con la tarjeta sin competir con el botón de soporte.

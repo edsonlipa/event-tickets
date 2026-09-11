@@ -31,6 +31,7 @@ Cada historia referencia el criterio de aceptación del PRD; no lo duplica.
 | US-025 | Como admin, quiero ver en el panel si un correo no se envió y por qué, para decidir si contacto al comprador o espero el reintento. | P1 | Hecho | Cubre confirmación de registro, entradas y rechazo; distintivo en grilla, causa traducida y detalle técnico plegable; `npm run datos:fallos-correo` carga 8 casos de prueba; typecheck, lint y build aprobados |
 | US-026 | Como operador, quiero enviar las entradas por WhatsApp desde el detalle para entregarlas cuando el correo no llega. | P1 | Hecho | SDD; enlace `wa.me` con el celular normalizado y una URL por línea; mensaje real recibido en WhatsApp con enlaces tocables usando el dominio de producción; 7 unitarias y 25 E2E aprobados |
 | US-027 | Como admin, quiero tener a la mano el enlace de cada entrada de una compra confirmada para entregarlo por el canal que haga falta. | P1 | Hecho | SDD; el bloque va antes de los comprobantes y cada entrada tiene botón de copiar con respaldo sin HTTPS; posición verificada en 1280×900 y 390×844; 25 E2E aprobados |
+| US-028 | Como visitante, quiero consultar el recuerdo del evento finalizado y contactar al organizador sin poder comprar entradas fuera de fecha. | P1 | Hecho | PRD §10; SDD; 3 E2E locales con relectura, 4 unitarias, typecheck, lint y build aprobados; pendiente despliegue |
 
 ## Convenciones de estado
 
@@ -41,3 +42,6 @@ Cada historia referencia el criterio de aceptación del PRD; no lo duplica.
 - `Hecho`: cumple el criterio de aceptación y los checks aplicables.
 - `Reemplazada`: una decisión posterior retiró el comportamiento, conservando su
   historia y documentación como antecedente.
+
+US-028: contacto comercial integrado dentro de la tarjeta de cierre, después del
+aviso de venta cerrada, con correo literal, fondo crema y acentos del evento.

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
+import { eventoFinalizado } from "@/lib/fecha";
 import { getDb } from "@/lib/db";
 import { enviarAcuseCompra } from "@/lib/mail";
 
@@ -19,6 +20,14 @@ function hash(value: string) {
 
 export async function POST(request: Request) {
   const db = getDb();
+  const { data: evento, error: eventoError } = await db.from("evento").select("precio_unitario,fecha").limit(1).single();
+  if (eventoError || !evento) {
+    return error("No pudimos procesar tu solicitud. Inténtalo nuevamente.", 500);
+  }
+  if (eventoFinalizado(evento.fecha)) {
+    return error("El evento ha finalizado. La venta de entradas está cerrada.", 409);
+  }
+
   const formData = await request.formData();
   const nombrePagador = String(formData.get("nombrePagador") ?? "").trim();
   const celular = String(formData.get("celular") ?? "").trim();
@@ -86,10 +95,6 @@ export async function POST(request: Request) {
     return error("Alcanzaste el límite de intentos. Inténtalo nuevamente más tarde.", 429);
   }
 
-  const { data: evento, error: eventoError } = await db.from("evento").select("precio_unitario").limit(1).single();
-  if (eventoError || !evento) {
-    return error("No pudimos procesar tu solicitud. Inténtalo nuevamente.", 500);
-  }
   const totalEsperado = Math.round(Number(evento.precio_unitario) * cantidadPersonas * 100);
   const totalDeclarado = montosComprobantes.reduce((suma, monto) => suma + Math.round(Number(monto) * 100), 0);
   if (totalDeclarado !== totalEsperado) {

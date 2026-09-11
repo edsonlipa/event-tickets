@@ -43,3 +43,8 @@ export function formatearFechaCsv(fecha: string | Date) {
   const obtener = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((parte) => parte.type === tipo)?.value ?? "";
   return `${obtener("year")}-${obtener("month")}-${obtener("day")} ${obtener("hour")}:${obtener("minute")}:${obtener("second")}`;
 }
+
+/** Sin hora de fin configurada, el evento cierra al terminar su día en Perú. */
+export function eventoFinalizado(fecha: string | Date, ahora: string | Date = new Date()) {
+  return formatearFechaCsv(ahora).slice(0, 10) > formatearFechaCsv(fecha).slice(0, 10);
+}
