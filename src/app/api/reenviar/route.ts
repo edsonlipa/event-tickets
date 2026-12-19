@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 import { enviarEntradas } from "@/lib/mail";
 import { consumirRateLimit } from "@/lib/rate-limit";
 
-const MENSAJE = "Si existe una compra pagada con ese correo, te enviaremos las entradas.";
+const MENSAJE = "Si existe una compra pagada con ese correo, te enviaremos tu vale.";
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { email?: string } | null;

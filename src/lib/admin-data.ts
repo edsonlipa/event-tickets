@@ -1,7 +1,9 @@
 import "server-only";
 
+import { coincide } from "@/lib/busqueda";
 import { getDb } from "@/lib/db";
 import { interpretarFallo, type FalloCorreo } from "@/lib/fallo-correo";
+import { CAMPOS_ITEMS, normalizarItems, type ItemRegistro } from "@/lib/pedido-data";
 
 export type ComprobanteAdmin = {
   id: string;
@@ -16,9 +18,8 @@ export type RegistroAdmin = {
   nombre_pagador: string;
   celular: string;
   email: string;
-  cantidad_personas: number;
-  nombres_personas: Array<string | null>;
-  precio_unitario: number;
+  cantidad_total: number;
+  items: ItemRegistro[];
   monto_esperado: number;
   status: "pendiente" | "pagado" | "rechazado";
   motivo_rechazo: string | null;
@@ -34,12 +35,12 @@ export type RegistroAdmin = {
   fallosCorreo: FalloCorreo[];
 };
 
-const CAMPOS = "id,nombre_pagador,celular,email,cantidad_personas,nombres_personas,precio_unitario,monto_esperado,status,motivo_rechazo,email_enviado,email_error,email_intento_at,email_registro_enviado,email_registro_error,email_registro_intento_at,created_at,comprobantes(id,storage_path,codigo_operacion,monto)";
+const CAMPOS = `id,nombre_pagador,celular,email,cantidad_total,monto_esperado,status,motivo_rechazo,email_enviado,email_error,email_intento_at,email_registro_enviado,email_registro_error,email_registro_intento_at,created_at,comprobantes(id,storage_path,codigo_operacion,monto),${CAMPOS_ITEMS}`;
 
 function normalizar(registro: Record<string, unknown>) {
   return {
     ...registro,
-    precio_unitario: Number(registro.precio_unitario),
+    items: normalizarItems(registro.registro_items),
     monto_esperado: Number(registro.monto_esperado),
     comprobantes: ((registro.comprobantes ?? []) as Array<Record<string, unknown>>).map((comprobante) => ({
       ...comprobante,
@@ -107,12 +108,10 @@ export async function listarRegistros(params: { status?: string; q?: string; pag
   }
   const { data, error } = await query;
   if (error) throw new Error("No se pudo cargar la bandeja.");
-  const termino = params.q?.trim().toLocaleLowerCase("es") ?? "";
-  const filtrados = (data ?? []).map((registro) => normalizar(registro as Record<string, unknown>)).filter((registro) => {
-    if (!termino) return true;
-    return [registro.nombre_pagador, registro.celular, registro.email, ...registro.comprobantes.map((item) => item.codigo_operacion ?? "")]
-      .some((value) => value.toLocaleLowerCase("es").includes(termino));
-  });
+  const termino = params.q ?? "";
+  const filtrados = (data ?? []).map((registro) => normalizar(registro as unknown as Record<string, unknown>)).filter((registro) =>
+    coincide(termino, [registro.nombre_pagador, registro.celular, registro.email, ...registro.comprobantes.map((item) => item.codigo_operacion ?? "")]),
+  );
   const totalPaginas = Math.max(1, Math.ceil(filtrados.length / 12));
   const pagina = Math.min(Math.max(1, params.pagina), totalPaginas);
   const visibles = filtrados.slice((pagina - 1) * 12, pagina * 12);
@@ -122,51 +121,24 @@ export async function listarRegistros(params: { status?: string; q?: string; pag
 export async function obtenerRegistro(id: string) {
   const { data, error } = await getDb().from("registros").select(CAMPOS).eq("id", id).maybeSingle();
   if (error || !data) return null;
-  return (await adjuntarFallosCorreo(await firmarComprobantes([normalizar(data as Record<string, unknown>)])))[0];
+  return (await adjuntarFallosCorreo(await firmarComprobantes([normalizar(data as unknown as Record<string, unknown>)])))[0];
 }
 
 export async function obtenerContadores() {
   const db = getDb();
-  const [entradas, validados, pendientes, rechazados] = await Promise.all([
-    db.from("entradas").select("id", { count: "exact", head: true }).eq("anulada", false),
-    db.from("registros").select("id", { count: "exact", head: true }).eq("status", "pagado"),
-    db.from("registros").select("id", { count: "exact", head: true }).eq("status", "pendiente"),
-    db.from("registros").select("id", { count: "exact", head: true }).eq("status", "rechazado"),
-  ]);
-  return {
-    totalEntradas: entradas.count ?? 0,
-    validados: validados.count ?? 0,
-    pendientes: pendientes.count ?? 0,
-    rechazados: rechazados.count ?? 0,
-  };
+  const [validados, pendientes, rechazados] = await Promise.all(
+    ["pagado", "pendiente", "rechazado"].map((status) =>
+      db.from("registros").select("id", { count: "exact", head: true }).eq("status", status),
+    ),
+  );
+  return { validados: validados.count ?? 0, pendientes: pendientes.count ?? 0, rechazados: rechazados.count ?? 0 };
 }
 
-export type EntradaAdmin = {
-  id: string;
-  nombre_persona: string | null;
-  usado: boolean;
-};
-
-/**
- * Entradas vigentes de una compra, en el mismo orden que las envía el correo.
- * Las anuladas quedan fuera: su enlace ya no vale y no debe salir del panel.
- */
-export async function listarEntradasDeRegistro(registroId: string): Promise<EntradaAdmin[]> {
-  const { data, error } = await getDb()
-    .from("entradas")
-    .select("id,nombre_persona,usado")
-    .eq("registro_id", registroId)
-    .eq("anulada", false)
-    .order("created_at");
-  if (error) throw new Error("No se pudieron cargar las entradas de la compra.");
-  return (data ?? []) as EntradaAdmin[];
-}
-
-export type EventoResumen = { nombre: string; fecha: string; lugar: string | null };
+export type EventoResumen = { nombre: string; fecha: string; lugar: string | null; mapa_url: string | null };
 
 /** Nombre, fecha y lugar salen siempre de la fila `evento`, nunca del código. */
 export async function obtenerEvento(): Promise<EventoResumen | null> {
-  const { data, error } = await getDb().from("evento").select("nombre,fecha,lugar").maybeSingle();
+  const { data, error } = await getDb().from("evento").select("nombre,fecha,lugar,mapa_url").maybeSingle();
   if (error || !data) return null;
   return data as EventoResumen;
 }

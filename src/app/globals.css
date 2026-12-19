@@ -1,33 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3efe4;
-  --foreground: #202020;
-  --cream: #f3efe4;
-  --ink: #202020;
-  --event-red: #d44735;
-  --event-blue: #253a65;
-  --event-yellow: #efc845;
+  /* Colores tomados del banner de la Actividad Navideña. */
+  --background: #fffcf3;
+  --foreground: #1c2b4a;
+  --cream: #fffcf3;
+  --ink: #1c2b4a;
+  --event-red: #d3172e;
+  --event-green: #17694f;
+  --event-olive: #4f7a35;
+  --event-yellow: #ffd34d;
+  --event-snow: #c6dcf1;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-cuerpo);
   --color-cream: var(--cream);
   --color-ink: var(--ink);
   --color-event-red: var(--event-red);
-  --color-event-blue: var(--event-blue);
+  --color-event-green: var(--event-green);
+  --color-event-olive: var(--event-olive);
   --color-event-yellow: var(--event-yellow);
-  --shadow-brutal: 8px 8px 0 0 var(--ink);
-  --shadow-brutal-sm: 4px 4px 0 0 var(--ink);
+  --color-event-snow: var(--event-snow);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-cuerpo), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -66,8 +68,8 @@ body {
      segunda fila y el icono quedaba 3.5px por encima del centro. */
   place-content: center;
   vertical-align: middle;
-  border: 1px solid rgb(37 58 101 / 25%);
-  border-radius: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--event-green) 35%, transparent);
+  border-radius: 0.5rem;
   font-size: 0;
   text-decoration: none;
 }
@@ -103,11 +105,6 @@ body {
   }
 }
 
-/* El banner oficial ya contiene el nombre; conservar el h1 para reactivarlo. */
-[data-compra-pasos] header h1 {
-  display: none;
-}
-
 /* Ayuda contextual del botón de pago dividido. */
 .space-y-4 + button[class*="border-dashed"]::after {
   content: "Si el pago es mayor a tu límite diario de Yape, puedes hacer dos pagos.";
@@ -127,71 +124,88 @@ body {
 }
 
 @layer components {
-  .event-shell {
-    @apply min-h-dvh bg-cream px-4 pt-8 text-ink sm:px-6 sm:pt-12;
+  /* Guirnalda arriba, copos en todo el fondo y colina nevada abajo. */
+  .event-shell,
+  .event-compra-shell {
+    @apply min-h-dvh bg-cream px-4 pt-32 text-ink sm:px-6;
     /* La barra inferior del navegador móvil se superpone al viewport: sin
        este colchón el último elemento queda tapado y el scroll ya topó. */
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
-    background-image: radial-gradient(circle at 94% 8%, var(--event-red) 0 44px, transparent 45px), linear-gradient(135deg, transparent 0 78%, color-mix(in srgb, var(--event-yellow) 20%, transparent) 78% 82%, transparent 82%);
+    background-image: url("/guirnalda.svg"), url("/nevada.svg"), url("/copos.svg");
+    background-position: top center, bottom center, top center;
+    background-repeat: repeat-x, no-repeat, repeat;
+    background-size: 360px 100px, max(100%, 1000px) auto, 400px 500px;
   }
 
-  .event-compra-shell {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  .event-titulo {
+    @apply text-center [overflow-wrap:anywhere];
+  }
+
+  .event-titulo-alto {
+    @apply block text-event-red uppercase;
+    font-family: var(--font-alta), Georgia, serif;
+    font-size: clamp(3.6rem, 19.5vw, 5.9rem);
+    line-height: 0.82;
+    -webkit-text-stroke: 1px currentColor;
+  }
+
+  .event-titulo-manuscrito {
+    @apply relative -mt-3 block text-event-olive;
+    font-family: var(--font-manuscrita), cursive;
+    font-size: clamp(1.75rem, 9.6vw, 2.95rem);
+    line-height: 1.05;
+    /* Borde del color de la tarjeta que separa las letras de la palabra de arriba. */
+    text-shadow: 2px 0 #fff, -2px 0 #fff, 0 2px #fff, 0 -2px #fff, 2px 2px #fff, -2px 2px #fff, 2px -2px #fff, -2px -2px #fff;
   }
 
   .event-kicker {
-    @apply text-xs font-black tracking-[0.18em] text-event-red uppercase;
+    @apply text-sm font-extrabold text-event-green;
   }
 
   .event-title {
-    @apply [overflow-wrap:anywhere] text-3xl font-black leading-none tracking-[-0.035em] uppercase sm:text-4xl;
+    @apply text-3xl leading-tight font-black [overflow-wrap:anywhere] sm:text-4xl;
   }
 
   .event-panel {
-    @apply bg-white p-6 shadow-[0_0_0_1px_rgba(28,28,28,.12)] sm:p-7;
+    @apply rounded-3xl border-2 border-event-green bg-white p-5 sm:p-7;
   }
 
   .event-panel-dark {
-    @apply bg-ink p-6 text-cream shadow-brutal-sm sm:p-7;
+    @apply rounded-3xl bg-event-green p-6 text-cream sm:p-7;
   }
 
   .event-label {
-    @apply mb-1 block text-xs font-bold tracking-[0.12em] text-neutral-500 uppercase;
+    @apply mb-1 block text-sm font-bold text-ink/70;
   }
 
-  .event-input {
-    @apply w-full border-0 border-b-2 border-ink/20 bg-transparent px-0 py-2 text-base font-semibold outline-none transition-colors placeholder:text-neutral-400 focus:border-event-red;
-  }
-
-  .event-button {
-    @apply inline-flex min-h-11 items-center justify-center bg-event-red px-5 py-3 text-center font-black tracking-wide text-white uppercase transition hover:brightness-95 active:scale-[.98] disabled:opacity-50;
-  }
-
-  .event-button-dark {
-    @apply inline-flex min-h-11 items-center justify-center bg-ink px-5 py-3 text-center font-black tracking-wide text-cream uppercase transition hover:bg-event-blue active:scale-[.98] disabled:opacity-50;
-  }
-
-  .event-button-outline {
-    @apply inline-flex min-h-11 items-center justify-center border-2 border-ink px-5 py-2 text-center font-black tracking-wide text-ink uppercase transition hover:bg-event-yellow active:scale-[.98] disabled:opacity-50;
-  }
-
-  .event-note {
-    @apply border-l-4 border-event-yellow bg-ink px-4 py-3 text-sm text-cream;
-  }
-
+  .event-input,
   .ticket-input {
-    @apply w-full border-0 border-b-2 border-ink/20 bg-transparent px-0 py-2 text-base font-semibold outline-none transition-colors placeholder:text-neutral-400 focus:border-event-red;
+    @apply w-full rounded-xl border-2 border-ink/20 bg-white px-3 py-2.5 text-base font-semibold transition-colors outline-none placeholder:font-normal placeholder:text-neutral-500 focus:border-event-green;
   }
 
   .ticket-input[readonly] {
-    @apply cursor-not-allowed bg-cream px-2 text-neutral-600;
+    @apply cursor-not-allowed bg-cream text-neutral-600;
   }
 
-  .ticket-input-dark {
-    @apply w-full border-0 border-b border-cream/30 bg-transparent px-0 py-2 text-sm font-semibold text-cream outline-none transition-colors placeholder:text-cream/35 focus:border-event-yellow;
+  .event-button,
+  .event-button-dark,
+  .event-button-outline {
+    @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 py-2.5 text-center text-base font-extrabold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-event-green active:scale-[.98] disabled:opacity-50;
   }
 
-  .ticket-label-light {
-    @apply mb-1 block text-[0.65rem] font-bold tracking-[0.12em] text-cream/60 uppercase;
+  .event-button {
+    @apply bg-event-red text-white hover:brightness-95;
+  }
+
+  .event-button-dark {
+    @apply bg-event-green text-white hover:brightness-95;
+  }
+
+  .event-button-outline {
+    @apply border-2 border-event-green text-event-green hover:bg-event-snow/40;
+  }
+
+  .event-note {
+    @apply rounded-xl bg-event-snow/50 px-4 py-3 text-sm font-semibold text-ink;
   }
 }

@@ -15,8 +15,9 @@ export async function POST(request: Request) {
   const resultados = [];
   for (const token of tokens) {
     const { data, error } = await getDb().rpc("marcar_entrada", { p_id: token, p_usado_por: sesion.dispositivo });
-    if (error) return NextResponse.json({ error: "No se pudo validar la entrada." }, { status: 500 });
+    if (error) return NextResponse.json({ error: "No se pudo validar el vale." }, { status: 500 });
     resultados.push({ token, ...(data?.[0] ?? { resultado: "no_existe" }) });
   }
-  return NextResponse.json(tokens.length === 1 ? resultados[0] : { resultados });
+  // Quien manda una lista recibe una lista, aunque traiga un solo vale.
+  return NextResponse.json(body?.tokens ? { resultados } : resultados[0]);
 }

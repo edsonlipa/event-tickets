@@ -1,8 +1,8 @@
 /**
- * Enlaces `wa.me` para que el operador mande las entradas por WhatsApp desde el
- * panel. El esquema solo transporta texto —no admite adjuntar el arte ni el PNG
- * del QR—, así que el mensaje lleva el enlace canónico de cada entrada, el mismo
- * que codifica el QR y que abre `/v/[token]` sin consumirla.
+ * Enlaces `wa.me` para que el operador mande el vale por WhatsApp desde el
+ * panel. El esquema solo transporta texto —no admite adjuntar el PNG del QR—, así
+ * que el mensaje lleva el enlace canónico del vale, el mismo que codifica el QR y
+ * que abre `/v/[token]` sin consumirlo.
  *
  * El módulo no importa nada a propósito: es lógica pura, verificable con
  * `npm run test:whatsapp` sin levantar Next ni Supabase.
@@ -25,30 +25,28 @@ export function normalizarNumeroWhatsapp(celular: string): string | null {
   return null;
 }
 
-export type EntradaWhatsapp = { nombre: string | null; url: string };
-
 /**
  * `fechaHora` llega ya formateada por `@/lib/fecha` para no duplicar la zona
  * horaria del evento en un segundo lugar.
  *
- * Cada enlace va solo en su línea, sin texto ni puntuación pegados: es la forma
- * en que WhatsApp los detecta de manera fiable y los vuelve tocables.
+ * Cada enlace va solo en su línea, sin texto ni puntuación pegados: es la forma en
+ * que WhatsApp los detecta de manera fiable y los vuelve tocables.
  */
-export function mensajeEntradasWhatsapp(datos: {
+export function mensajeValeWhatsapp(datos: {
   nombrePagador: string;
-  evento: { nombre: string; fechaHora: string; lugar: string | null };
-  entradas: EntradaWhatsapp[];
+  evento: { nombre: string; fechaHora: string; lugar: string | null; mapaUrl?: string | null };
+  /** «2 Chuletada · 1 Torta» */
+  pedido: string;
+  url: string;
 }) {
-  const lista = datos.entradas
-    .map((entrada, indice) => `${indice + 1}. ${entrada.nombre?.trim() || `Entrada ${indice + 1}`}\n${entrada.url}`)
-    .join("\n\n");
   const lugar = datos.evento.lugar ? `\nLugar: ${datos.evento.lugar}` : "";
+  const mapa = datos.evento.mapaUrl ? `\nCómo llegar:\n${datos.evento.mapaUrl}` : "";
   return [
     `Hola ${datos.nombrePagador}, confirmamos tu pago para ${datos.evento.nombre}.`,
-    datos.entradas.length === 1 ? "Esta es tu entrada:" : `Estas son tus ${datos.entradas.length} entradas:`,
-    lista,
-    `Fecha y hora: ${datos.evento.fechaHora}${lugar}`,
-    "Abre cada enlace y muestra el QR en la puerta. Cada entrada sirve para un solo ingreso.",
+    `Tu pedido: ${datos.pedido}`,
+    `Este es tu vale:\n${datos.url}`,
+    `Fecha y hora: ${datos.evento.fechaHora}${lugar}${mapa}`,
+    "Abre el enlace y muestra el QR al recoger. Con ese único QR te entregamos todo tu pedido, una sola vez.",
   ].join("\n\n");
 }
 

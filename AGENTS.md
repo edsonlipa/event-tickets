@@ -41,13 +41,19 @@ es histórico y no es una fuente de decisiones.
   Resend no revierte la confirmación; se registra y queda disponible para reintento.
 - Toda entrada pública se valida otra vez en el servidor. Registros, reenvío y PIN
   conservan rate limit persistente; el reenvío siempre responde de forma genérica.
-- La búsqueda de puerta no devuelve email ni celular completo. La precarga y cola
-  offline son degradadas e idempotentes al sincronizar.
-- Ajustar una compra pagada crea nuevas entradas o anula entradas no usadas;
-  nunca borra QR emitidos ni anula una entrada ya usada.
+- La búsqueda y la vista de entrega no devuelven email ni celular completo. La
+  precarga y cola offline son degradadas e idempotentes al sincronizar.
+- Se emite un solo vale QR por pedido, que entrega todo su contenido de una vez.
+  Productos y precios vienen de la tabla
+  `productos`; el servidor calcula el total y el precio se congela en
+  `registro_items` al comprar.
+- El tope es por producto (`stock_maximo`, `null` = sin tope) y cuenta las
+  porciones de los pedidos pagados y de todos los pendientes.
+- Ajustar una compra pagada conserva su QR y solo cambia el contenido; un pedido
+  ya entregado no se modifica.
 - Los tiempos se almacenan como `timestamptz` y se presentan en `America/Lima`.
-- Nombre, fecha/hora, lugar, aforo y datos Yape provienen de la fila `evento`; no
-  se hardcodean en componentes.
+- Nombre, fecha/hora, lugar y datos Yape provienen de la fila `evento`; no se
+  hardcodean en componentes. El aforo del evento ya no existe.
 
 ## Secretos y configuración
 

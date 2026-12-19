@@ -1,22 +1,15 @@
--- Datos exclusivos para desarrollo local. Reemplazar antes de cualquier despliegue.
-insert into public.evento (
-  nombre,
-  fecha,
-  lugar,
-  precio_unitario,
-  aforo_maximo,
-  yape_numero,
-  yape_titular,
-  yape_qr_url
-)
+-- Datos exclusivos para desarrollo local. Nunca se aplican en producción.
+--
+-- La migración 0018 ya carga el evento; esta fila solo cubre bases sin ella.
+insert into public.evento (nombre, fecha, lugar, mapa_url, yape_numero, yape_titular, yape_qr_url)
 values (
-  'II OPEN CHAMPIONSHIP',
-  '2026-09-06 09:00:00-05',
-  'Palacio del Deporte José Luis Bustamante y Rivero, Arequipa',
-  15.00,
-  null,
+  'Actividad Navideña Arakado',
+  '2026-12-20 11:00:00-05',
+  'Fundo Las Tres Marías',
+  'https://maps.app.goo.gl/bC6KFBjzfiRq76BN7',
   '964197335',
   'Joyce Alessandra Valdivia Paredes',
   '/yape-qr.png'
 )
+-- Cuando exista la migración con los datos reales, esa fila manda.
 on conflict do nothing;

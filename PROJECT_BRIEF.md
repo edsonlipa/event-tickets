@@ -1,5 +1,17 @@
 # Sistema de Venta y Verificación de Entradas — Project Brief v2
 
+> **Nota de versión v3 — 19 de diciembre de 2026 (US-029).** El repositorio se
+> reutiliza para la Actividad Navideña Arakado. Este brief describe II OPEN
+> CHAMPIONSHIP y queda como antecedente. Siguen vigentes la arquitectura, la
+> seguridad (RLS deny-all, `service_role` solo en servidor, bucket privado), el
+> consumo atómico del QR, la PWA de puerta y el correo modular. Quedan
+> **reemplazadas**: la entrada única de S/15 y `precio_unitario` del evento por
+> productos de precio fijo (`productos`, `registro_items` con precio congelado); el
+> aforo del evento por un tope por producto; una entrada por persona con nombre por
+> un solo vale QR por pedido; el arte de la entrada; la fecha del 6 de septiembre de
+> 2026, el lugar y el dominio de Open Championship. Fuente de la decisión:
+> `docs/technical/sdd-us029-venta-de-productos.md`.
+
 > Proyecto: NELVOR (agencia de desarrollo, bajo Illapa Systems E.I.R.L.)
 > Tipo: proyecto para cliente externo — evento con venta de entradas
 > Plazo: evento en ~1 semana desde el inicio del desarrollo

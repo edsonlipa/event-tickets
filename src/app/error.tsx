@@ -12,7 +12,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
 
   return (
     <main className="event-shell grid place-items-center text-center">
-      <section className="event-panel w-full max-w-md border-t-8 border-event-red">
+      <section className="event-panel w-full max-w-md">
         <p className="event-kicker">Algo salió mal</p>
         <h1 className="event-title mt-2">No pudimos cargar la página</h1>
         <p className="mt-4 text-neutral-600">

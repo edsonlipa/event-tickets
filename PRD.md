@@ -408,3 +408,75 @@ ni enviar correos. Las entradas públicas conservan QR y estado histórico, mues
 consulta de compras permanecen disponibles. Aceptación: recargar portada en móvil
 y escritorio, comprobar rechazo directo de API sin escrituras y releer una entrada
 tras visitarla para verificar que su estado no cambió.
+
+
+## 11. Venta de productos con vales QR — US-029
+
+Reemplaza, para la Actividad Navideña Arakado, la entrada única de S/15 de
+II OPEN CHAMPIONSHIP. El detalle de diseño está en
+`docs/technical/sdd-us029-venta-de-productos.md`. Las secciones anteriores de este
+PRD describen el evento anterior y quedan como antecedente donde hablen de entrada
+única, precio de S/15, aforo del evento, nombres por persona o arte de la entrada.
+
+Productos y precios fijos (confirmados): Chuletada S/20, Papa rellena S/8, Torta
+S/5. Cada pedido emite un solo vale QR para recogerlo completo. Mismo repositorio, proyecto
+Vercel y base de datos.
+
+### Datos confirmados
+
+Confirmado: domingo 20 de diciembre de 2026, 11:00 a. m. (America/Lima).
+
+Lugar confirmado: Fundo Las Tres Marías, con enlace al mapa (`evento.mapa_url`).
+
+Dirección del sitio: `https://event-tickets-inky.vercel.app`.
+
+Yape: 964197335, Joyce Alessandra Valdivia Paredes. Un solo QR por pedido.
+Confirmado por Edson el 19/12/2026. No se definió tope por producto.
+
+### Criterios de aceptación
+
+Cada criterio se verifica recargando y releyendo desde la base.
+
+1. **Menú.** La portada lista los productos activos con su precio, tomados de la
+   tabla `productos`; cambiar un precio o agregar un producto no exige tocar código.
+2. **Pedido.** El comprador elige cantidades por producto, entre 1 y 20 porciones
+   en total. El total mostrado coincide con el que calcula el servidor.
+3. **Total en servidor.** La API ignora cualquier precio o total enviado por el
+   cliente; un pedido con total manipulado se registra con el total correcto o se
+   rechaza.
+4. **Precio congelado.** Tras cambiar el precio de un producto, un pedido anterior
+   conserva en `registro_items` el nombre y el precio con que se compró.
+5. **Tope por producto.** Con `stock_maximo` definido, no se venden más porciones
+   que el tope; cuentan las porciones de pedidos pagados y pendientes. Dos
+   compras simultáneas no lo superan. Rechazar un pedido libera sus porciones.
+   `stock_maximo` nulo significa sin tope.
+6. **Vales.** Al confirmar el pago se emite un solo vale por pedido, con su QR
+   `${NEXT_PUBLIC_SITE_URL}/v/<uuid>`. Confirmar dos veces no lo duplica.
+7. **Entrega.** Al escanear un vale vigente la puerta muestra `ENTREGAR` y la
+   lista completa del pedido hasta que el personal toca «Siguiente», y lo marca usado de forma atómica. El segundo escaneo, incluso
+   simultáneo desde dos dispositivos, muestra `NO ENTREGAR` con el motivo y la
+   hora original. Un vale anulado no se entrega.
+8. **Sin datos de más.** La vista y la búsqueda de entrega no devuelven email ni
+   celular completo.
+9. **Ajuste de pedido pagado.** Cambiar cantidades conserva el mismo QR, que
+   pasa a mostrar el pedido corregido. Un pedido ya entregado no se modifica.
+10. **Panel.** Muestra por producto las porciones por preparar, entregadas y por
+    validar, el detalle del pedido y la edición por producto. El CSV trae una
+    columna por producto.
+11. **Comunicaciones.** El correo, el mensaje de WhatsApp y `/v/<uuid>` nombran el
+    pedido completo.
+12. **Datos del evento.** Nombre, fecha y hora, lugar y datos Yape salen de la fila
+    `evento`; ninguno está escrito en componentes.
+13. **Migración 0017.** Se aplica desde cero y sobre datos existentes; elimina los
+    datos del evento anterior (irreversible), conserva los administradores y deja
+    RLS activa y sin policies en `productos` y `registro_items`. Con la anon key
+    ninguna tabla devuelve datos ni se ejecutan las funciones.
+14. **QR del evento anterior.** Tras la 0017 y el retiro del dominio anterior, un
+    QR de Open Championship no canjea ningún pedido.
+15. **Checks.** `npm run typecheck`, `npm run lint` y `npm run build` aprobados, y
+    E2E de compra, panel, correo, entrega y cierre.
+
+### Fuera de alcance de esta historia
+
+Diseño visual definitivo del vale y de la portada (primero lo funcional, decisión
+de Edson del 19/12/2026), pasarela de pago y devoluciones.

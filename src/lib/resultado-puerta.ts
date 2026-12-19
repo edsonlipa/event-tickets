@@ -1,25 +1,28 @@
 import { formatearHora } from "@/lib/fecha";
+import type { ItemPedido } from "@/lib/pedido";
 
 export type ResultadoPuerta = {
   resultado: "admitido" | "ya_usado" | "anulada" | "no_existe";
-  nombre_persona?: string | null;
+  /** Todo lo que hay que entregar, en el orden del menú. */
+  pedido?: ItemPedido[] | null;
+  nombre_comprador?: string | null;
   ingreso_at?: string | null;
+};
+
+const MOTIVOS: Record<Exclude<ResultadoPuerta["resultado"], "admitido">, string> = {
+  ya_usado: "Pedido ya entregado",
+  anulada: "Vale anulado",
+  no_existe: "Vale no válido",
 };
 
 export function presentarResultadoPuerta(resultado: ResultadoPuerta) {
   const admitido = resultado.resultado === "admitido";
-  const motivo = resultado.resultado === "ya_usado"
-    ? "Entrada ya utilizada"
-    : resultado.resultado === "anulada"
-      ? "Entrada anulada"
-      : resultado.resultado === "no_existe"
-        ? "Entrada no válida"
-        : null;
   return {
     admitido,
-    titulo: admitido ? "PASA" : "NO PASA",
-    nombre: resultado.nombre_persona ?? null,
-    motivo,
-    hora: resultado.ingreso_at ? `Ingreso registrado a las ${formatearHora(resultado.ingreso_at)}` : null,
+    titulo: admitido ? "ENTREGAR" : "NO ENTREGAR",
+    pedido: resultado.pedido ?? [],
+    nombre: resultado.nombre_comprador ?? null,
+    motivo: resultado.resultado === "admitido" ? null : MOTIVOS[resultado.resultado],
+    hora: resultado.ingreso_at ? `Entregado a las ${formatearHora(resultado.ingreso_at)}` : null,
   };
 }

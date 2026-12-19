@@ -52,7 +52,7 @@ inspeccionan en el buzón local de Supabase y los correos de producción se prue
 únicamente en el entorno desplegado.
 
 US-004 usa `EMAIL_SENDING_PROVIDER=nodemailer` en local. Una confirmación debe aparecer en
-Mailpit con los QR bajo `Inline`, un `Content-ID` por entrada y el `Reply-To`
+Mailpit con el QR `vale.png` bajo `Inline`, su `Content-ID` y el `Reply-To`
 configurado. El cron local requiere `CRON_SECRET`; en Vercel se ejecuta diariamente
 a las 14:00 UTC (09:00 en Lima) según `vercel.json`.
 
@@ -85,7 +85,14 @@ STARTTLS automáticamente.
 
 ## Datos de compra provisionales
 
-`supabase/seed.sql` carga datos ficticios para probar US-002. El QR recibido está
+US-029: la migración 0017 crea los productos (Chuletada S/20, Papa rellena S/8,
+Torta S/5) y borra los datos del evento anterior; `npm run supabase:reset` aplica
+todas las migraciones y luego `supabase/seed.sql`, que carga el evento
+«Actividad Navideña Arakado» con sus datos reales. Sin fila
+`evento` la portada muestra «Venta aún no disponible». Las pruebas de compra
+elijen productos y cantidades, no una cantidad de entradas.
+
+`supabase/seed.sql` carga datos ficticios. El QR recibido está
 en `public/yape-qr.png` y la migración 0011 configura `evento.yape_qr_url`. El
 asset es un recorte directo, sin reescalado ni regeneración del patrón.
 
@@ -110,12 +117,12 @@ el registro público por email. Nunca promover un usuario desde el navegador.
 
 ## Puerta y PWA
 
-La vista del guardia está en `/puerta`. En local se deben definir `GUARDIA_PIN`
+La vista de entrega está en `/puerta` (la ruta conserva su nombre) y muestra
+`ENTREGAR` con el producto o `NO ENTREGAR`. En local se deben definir `GUARDIA_PIN`
 (4–6 dígitos) y un `SESSION_SECRET` aleatorio de al menos 32 caracteres. El PIN se
 canjea por una cookie firmada y nunca se persiste en el navegador.
 
-La sesión expira provisionalmente al terminar el 6 de septiembre en Lima; hay que
-ajustarla cuando el organizador confirme la hora final. Abrir `/puerta/escaner`
+La sesión dura 48 horas desde que se ingresa el PIN. Abrir `/puerta/escaner`
 con conexión una vez para precargar la lista y el shell. Después se puede probar
 la búsqueda y cola degradada activando modo avión; al recuperar conexión, la cola
 se sincroniza con el endpoint atómico.
@@ -131,8 +138,8 @@ móvil. `http://<ip-lan>:3000` no habilita `getUserMedia` en iPhone ni Chrome.
 
 ## Cierre operativo
 
-El detalle de una compra pagada permite ajustar su cantidad. El aumento genera
-entradas nuevas; la reducción anula entradas no usadas sin borrar auditoría. El
+El detalle de una compra pagada permite ajustar las cantidades por producto
+mientras no se haya entregado; el QR no cambia. El
 panel ofrece `Exportar CSV`, protegido por la misma sesión admin.
 
 La preparación y aceptación presencial se ejecutan desde

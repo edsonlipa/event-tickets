@@ -1,9 +1,8 @@
 import "server-only";
 
 /**
- * URL canónica de una entrada. Vive fuera de `@/lib/qr` porque ese módulo carga
- * `sharp` —un binario nativo— para componer el arte, y hay consumidores, como el
- * detalle del panel, que solo necesitan la cadena.
+ * URL canónica de un vale. Vive fuera de `@/lib/qr` porque hay consumidores, como
+ * el detalle del panel, que solo necesitan la cadena y no generar la imagen.
  *
  * Es exactamente lo que codifica el QR impreso: cambiar este formato invalidaría
  * los códigos ya emitidos.

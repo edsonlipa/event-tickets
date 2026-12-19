@@ -5,7 +5,9 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 const COOKIE = "puerta_session";
-const EXPIRACION_PROVISIONAL = new Date("2026-09-07T04:59:59.000Z");
+// Cubre ingresar el PIN la noche anterior y toda la jornada de entrega. Es
+// relativa al ingreso: una fecha fija deja la sesión vencida en el evento siguiente.
+const DURACION_SESION_MS = 48 * 60 * 60 * 1000;
 
 type SesionPuerta = { exp: number; dispositivo: string };
 
@@ -20,14 +22,15 @@ function firma(payload: string) {
 }
 
 export async function crearSesionPuerta() {
-  const payload: SesionPuerta = { exp: EXPIRACION_PROVISIONAL.getTime(), dispositivo: randomUUID() };
+  const exp = Date.now() + DURACION_SESION_MS;
+  const payload: SesionPuerta = { exp, dispositivo: randomUUID() };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
   (await cookies()).set(COOKIE, `${encoded}.${firma(encoded)}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    expires: EXPIRACION_PROVISIONAL,
+    expires: new Date(exp),
   });
 }
 

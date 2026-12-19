@@ -1,6 +1,70 @@
 # Runbook de salida a producción
 
-> II OPEN CHAMPIONSHIP — 6 de septiembre de 2026, 9:00 a. m.
+> **Vigente: Actividad Navideña Arakado (US-029).** Esta sección va primero. Desde
+> «Estado de la salida» hacia abajo el documento describe la salida de II OPEN
+> CHAMPIONSHIP (6 de septiembre de 2026) y queda como antecedente: sus datos,
+> evidencias y casillas ya marcadas no aplican al evento nuevo. Donde un paso
+> antiguo coincida con uno de esta sección, vale el de esta sección.
+
+## Salida de US-029
+
+Ni `supabase db push` ni el merge a `main` se ejecutan sin autorización explícita
+de Edson. Los comandos de base remota los corre él en su terminal. Estado de cada
+casilla: pendiente hasta que alguien registre aquí la evidencia.
+
+### Datos por confirmar antes de abrir ventas
+
+- [x] Fecha y hora del evento: domingo 20 de diciembre de 2026, 11:00 a. m. (America/Lima).
+- [x] Lugar: Fundo Las Tres Marías (https://maps.app.goo.gl/bC6KFBjzfiRq76BN7).
+- [x] Quién recibe el Yape (confirmado por Edson: 964197335, Joyce Alessandra Valdivia Paredes): número, titular y QR (`public/yape-qr.png`). Escanear
+      el QR con Yape y comprobar que coincide con número y titular.
+- [x] Dirección del sitio: `https://event-tickets-inky.vercel.app`.
+- [x] Tope de porciones por producto: no se definió ninguno. Se puede poner después en
+      `productos.stock_maximo`.
+- [x] Un solo vale QR por pedido (decisión de Edson, 19/12/2026).
+
+### Pasos, en este orden
+
+1. [x] **Datos de ventas anteriores.** Edson pidió eliminarlos el 19/12/2026 y ya
+       no existen en producción. Texto original: **respaldo de contabilidad.** Si se quiere conservar la del evento anterior,
+       descargar antes el CSV desde `/admin`. La migración 0017 borra de forma
+       **irreversible** compras, comprobantes, entradas, envíos, intentos y la fila
+       `evento`; no hay deshacer.
+2. [x] (19/12/2026, 0 archivos) **Vaciar el bucket `comprobantes`** desde el panel de Supabase (Storage).
+       La 0017 no puede borrar archivos por SQL. No eliminar el bucket: debe seguir
+       existiendo y privado.
+3. [x] (19/12/2026) **Aplicar la 0017** en la base de producción, con autorización de Edson.
+       Comprobar después: existen `productos` (Chuletada S/20, Papa rellena S/8,
+       Torta S/5) y `registro_items`; no queda fila `evento`; los usuarios
+       administradores siguen; con la anon key ninguna tabla devuelve datos.
+4. [x] (19/12/2026, migración 0018) **Cargar el evento nuevo** con una migración con los datos reales ya
+       confirmados. Es `supabase/migrations/0018_evento_actividad_navidena.sql`;
+       fila `evento` releída en producción.
+5. [ ] **Dirección del sitio.** Se usa `https://event-tickets-inky.vercel.app` (decisión de
+       Edson, 19/12/2026: evita esperar un DNS nuevo). Poner en Vercel, entorno
+       Production, `NEXT_PUBLIC_SITE_URL=https://event-tickets-inky.vercel.app` sin barra
+       final, **antes del despliegue**: la variable se incrusta al compilar y los QR
+       se construyen con ella. No cambiarla después de confirmar la primera compra:
+       el escáner rechaza los QR de otro origen. Revisar que `EMAIL_FROM` no nombre
+       el evento anterior. El merge a `main` dispara el despliegue y requiere
+       autorización de Edson. El dominio de Open Championship se puede retirar
+       cuando se quiera.
+6. [ ] **Compra de prueba real** con Yape y un correo autorizado: elegir los tres
+       productos, adjuntar comprobante, confirmar desde `/admin`, recibir el correo
+       y abrir cada `/v/<token>` (ver no consume). Releer el estado en la base.
+7. [ ] **Escaneo en dos celulares** reales, sobre HTTPS: un vale nuevo muestra
+       `ENTREGAR` y la lista del pedido; el mismo vale escaneado en ambos a la vez da un
+       solo `ENTREGAR` y un `NO ENTREGAR` con la hora original; probar modo avión.
+8. [ ] **Un QR del evento anterior** ya no canjea nada.
+9. [ ] Edson aprueba abrir ventas.
+
+Si la 0017 o la carga del evento fallan a medias, no reintentar a ciegas: detener,
+registrar el error y decidir con Edson.
+
+
+---
+
+> Antecedente: II OPEN CHAMPIONSHIP — 6 de septiembre de 2026, 9:00 a. m.
 >
 > Este documento no contiene contraseñas, tokens, PIN, `service_role` ni otros
 > secretos. Los valores sensibles se guardan únicamente en Supabase, Vercel y el

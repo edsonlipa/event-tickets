@@ -23,7 +23,7 @@ export function FallosCorreo({ fallos }: { fallos: FalloCorreo[] }) {
           )}
           {fallo.detalle && (
             <details className="mt-2">
-              <summary className="cursor-pointer text-xs font-bold text-event-blue">Ver detalle técnico</summary>
+              <summary className="cursor-pointer text-xs font-bold text-event-green">Ver detalle técnico</summary>
               <p className="mt-1 [overflow-wrap:anywhere] bg-cream p-2 font-mono text-xs text-neutral-700">{fallo.detalle}</p>
             </details>
           )}

@@ -22,16 +22,17 @@ Cada historia referencia el criterio de aceptación del PRD; no lo duplica.
 | US-015 | Como guardia, quiero ver el nombre y la hora de ingreso en los resultados PASA y NO PASA para validar cada acceso con claridad. | P1 | En progreso | Implementación, migración y 5 E2E locales aprobados; falta aplicar 0014 y validar en producción |
 | US-016 | Como asistente, quiero ver el QR dentro de mi entrada pública para poder presentarlo desde el enlace. | P1 | Hecho | QR canónico visible; URL real verificada localmente sin consumir la entrada; typecheck, lint y build aprobados |
 | US-017 | Como asistente, quiero ver la fecha y hora del evento con un formato uniforme para identificar claramente cuándo asistir. | P1 | Hecho | `06 de setiembre 2026` en `es-PE` y hora de Lima; unitarias multi-TZ, typecheck, lint y build aprobados |
-| US-018 | Como admin, quiero activar explícitamente la edición de entradas y entender cuándo usarla para evitar ajustes accidentales. | P1 | Hecho | Edición en dos etapas, explicación, guardar y cancelar; 6 E2E admin, typecheck, lint y build aprobados |
+| US-018 | Como admin, quiero activar explícitamente la edición de entradas y entender cuándo usarla para evitar ajustes accidentales. | P1 | Reemplazada | Antecedente: edición por cantidad única. US-029 la cambia por edición de cantidades por producto. Edición en dos etapas, explicación, guardar y cancelar; 6 E2E admin, typecheck, lint y build aprobados |
 | US-019 | Como comprador rechazado, quiero recibir un correo con el motivo y el siguiente paso para corregir mi compra sin tener que preguntar. | P0 | En progreso | SDD; correo automático con marco fijo y orientación para adjuntar un comprobante claro; falta aceptación real en producción |
 | US-020 | Como comprador, quiero registrar mi comprobante sin ingresar el código de operación para completar la compra con menos fricción. | P0 | Hecho | Migración 0016; códigos históricos visibles/buscables; 22 E2E, RLS, typecheck, lint y build aprobados |
 | US-021 | Como asistente, quiero que el soporte del evento use `arakado@illapasystems.com` para contactar una dirección real y atendida. | P0 | Pendiente | SDD; requiere actualizar `EMAIL_REPLY_TO`, admin y referencias operativas a `illapa.pe`, con validación real de respuesta |
-| US-021 | Como asistente, quiero recibir mi entrada con el arte oficial del evento para reconocerla y compartirla, sin perder la lectura del QR en puerta. | P2 | En progreso | Implementada en correo y `/v/[token]`; 19,4 KB por entrada y 55,4 kB el correo con dos; QR leído con `jsqr`; typecheck, lint y build aprobados; falta prueba en celulares reales |
+| US-021 | Como asistente, quiero recibir mi entrada con el arte oficial del evento para reconocerla y compartirla, sin perder la lectura del QR en puerta. | P2 | Reemplazada | Antecedente: implementada para Open Championship (marco `entrada-marco.png`, QR leído con `jsqr`). US-029 retira el marco y el banner de ese evento; el vale es el QR limpio con el nombre del producto. Falta definir el diseño del evento nuevo |
 | US-023 | Como guardia, quiero que el escáner responda siempre al leer un QR aunque el navegador bloquee el almacenamiento, para no quedarme sin saber si la persona pasa. | P0 | En progreso | Las cuatro escrituras pasan por `guardarLocal`; `mostrar()` ya no depende de que persistan y un aviso rojo pide anotar a mano; typecheck, lint y build aprobados; falta prueba en los dos celulares |
 | US-025 | Como admin, quiero ver en el panel si un correo no se envió y por qué, para decidir si contacto al comprador o espero el reintento. | P1 | Hecho | Cubre confirmación de registro, entradas y rechazo; distintivo en grilla, causa traducida y detalle técnico plegable; `npm run datos:fallos-correo` carga 8 casos de prueba; typecheck, lint y build aprobados |
 | US-026 | Como operador, quiero enviar las entradas por WhatsApp desde el detalle para entregarlas cuando el correo no llega. | P1 | Hecho | SDD; enlace `wa.me` con el celular normalizado y una URL por línea; mensaje real recibido en WhatsApp con enlaces tocables usando el dominio de producción; 7 unitarias y 25 E2E aprobados |
 | US-027 | Como admin, quiero tener a la mano el enlace de cada entrada de una compra confirmada para entregarlo por el canal que haga falta. | P1 | Hecho | SDD; el bloque va antes de los comprobantes y cada entrada tiene botón de copiar con respaldo sin HTTPS; posición verificada en 1280×900 y 390×844; 25 E2E aprobados |
 | US-028 | Como visitante, quiero consultar el recuerdo del evento finalizado y contactar al organizador sin poder comprar entradas fuera de fecha. | P1 | Hecho | PRD §10; SDD; 3 E2E locales con relectura, 4 unitarias, typecheck, lint y build aprobados; pendiente despliegue |
+| US-029 | Como comprador, quiero armar un pedido con Chuletada, Papa rellena y Torta y recibir un solo QR para recogerlo completo en la entrega de la Actividad Navideña Arakado. | P0 | En progreso | SDD `docs/technical/sdd-us029-venta-de-productos.md`; PRD §11; migración 0017 (borra de forma irreversible los datos del evento anterior); evento el 20/12/2026 11:00; Fundo Las Tres Marías; migraciones 0017 y 0018 aplicadas en producción; diseño con la paleta del banner; 35 unitarias, 62 E2E, 3 de cierre, typecheck, lint y build aprobados en local; falta compra real y dos celulares |
 
 ## Convenciones de estado
 
@@ -42,6 +43,10 @@ Cada historia referencia el criterio de aceptación del PRD; no lo duplica.
 - `Hecho`: cumple el criterio de aceptación y los checks aplicables.
 - `Reemplazada`: una decisión posterior retiró el comportamiento, conservando su
   historia y documentación como antecedente.
+
+Desde US-029 el sistema vende productos con vales QR (Actividad Navideña Arakado).
+Las historias hechas para II OPEN CHAMPIONSHIP (entrada única de S/15, 6/09/2026)
+son antecedente: su evidencia describe ese evento, no el sistema actual.
 
 US-028: contacto comercial integrado dentro de la tarjeta de cierre, después del
 aviso de venta cerrada, con correo literal, fondo crema y acentos del evento.

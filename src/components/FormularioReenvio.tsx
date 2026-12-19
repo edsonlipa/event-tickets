@@ -12,5 +12,5 @@ export function FormularioReenvio() {
     const body = (await response.json()) as { mensaje: string };
     setMensaje(body.mensaje); setEnviando(false);
   }
-  return <form onSubmit={enviar} className="mt-7 space-y-5"><label className="block"><span className="event-label">Correo de la compra</span><input name="email" type="email" required maxLength={254} autoComplete="email" className="event-input" /></label><button disabled={enviando} className="event-button w-full">{enviando ? "Procesando…" : "Reenviar entradas"}</button>{mensaje && <p className="event-note">{mensaje}</p>}</form>;
+  return <form onSubmit={enviar} className="mt-7 space-y-5"><label className="block"><span className="event-label">Correo de la compra</span><input name="email" type="email" required maxLength={254} autoComplete="email" className="event-input" /></label><button disabled={enviando} className="event-button w-full">{enviando ? "Procesando…" : "Reenviar vale"}</button>{mensaje && <p className="event-note">{mensaje}</p>}</form>;
 }

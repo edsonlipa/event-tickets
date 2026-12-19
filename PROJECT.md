@@ -2,10 +2,16 @@
 
 ## Producto
 
-Sistema para un único evento el **domingo 6 de septiembre de 2026**. La entrada
-cuesta **S/15** y se paga por Yape; un administrador verifica el pago
-manualmente, emite entradas QR por correo y los guardias validan el acceso desde
-una PWA.
+Sistema para la **Actividad Navideña Arakado** (US-029). Se venden tres productos
+de precio fijo —Chuletada S/20, Papa rellena S/8 y Torta S/5— que se pagan por
+Yape. Un administrador verifica el pago manualmente, emite por correo un solo
+vale QR por pedido y el personal de entrega lo canjea desde una PWA con `ENTREGAR` /
+`NO ENTREGAR` y la lista de productos. El evento es el domingo 20 de diciembre
+de 2026 a las 11:00 a. m. en el Fundo Las Tres Marías.
+
+Antecedente: hasta el 19 de diciembre de 2026 el sistema vendió entradas de S/15
+para II OPEN CHAMPIONSHIP (6 de septiembre de 2026). Esa documentación y sus datos
+quedan como historial; la migración 0017 elimina los datos de ese evento.
 
 ## Documentos fuente
 
@@ -34,7 +40,7 @@ detiene el cambio y se documenta la decisión antes de implementar.
 Los defectos pequeños y mecánicos pueden omitir el SDD, pero deben conservar
 prueba de reproducción y verificación en `docs/ESTADO_IMPLEMENTACION.md`.
 
-## Límites de v1
+## Límites
 
-No incluir pasarela de pago, WhatsApp, control de reingreso, aplicación nativa,
+No incluir pasarela de pago, control de reingreso, aplicación nativa,
 multi-evento ni devoluciones sin una decisión explícita que actualice el brief.

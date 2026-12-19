@@ -4,20 +4,28 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { contarPorciones, SelectorProductos, type Cantidades, type ProductoSelector } from "@/components/SelectorProductos";
+import { moneda, totalCentimos } from "@/lib/pedido";
+
 type Propiedades = {
   id: string;
   status: string;
-  cantidadPersonas: number;
-  /** Enlace `wa.me` ya armado en el servidor; `null` si la compra no tiene entradas. */
+  /** Un pedido ya entregado no se modifica; el servidor también lo impide. */
+  entregado: boolean;
+  /** Productos que se pueden dejar en el pedido y su cantidad actual. */
+  productos: ProductoSelector[];
+  cantidades: Cantidades;
+  /** Enlace `wa.me` ya armado en el servidor; `null` si la compra no tiene vale. */
   whatsapp?: string | null;
   /** Número normalizado al que abrirá el chat, para que el operador lo confirme. */
   numeroWhatsapp?: string | null;
 };
 
-export function AccionesRegistro({ id, status, cantidadPersonas, whatsapp, numeroWhatsapp }: Propiedades) {
+export function AccionesRegistro({ id, status, entregado, productos, cantidades, whatsapp, numeroWhatsapp }: Propiedades) {
   const [mensaje, setMensaje] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [editandoCantidad, setEditandoCantidad] = useState(false);
+  // Las cantidades en edición; `null` mientras el modal está cerrado.
+  const [edicion, setEdicion] = useState<Cantidades | null>(null);
   const router = useRouter();
 
   async function ejecutar(url: string, options: { method?: "POST" | "PATCH"; body?: object } = {}) {
@@ -46,43 +54,39 @@ export function AccionesRegistro({ id, status, cantidadPersonas, whatsapp, numer
 
   async function ajustar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const cantidad = Number(new FormData(event.currentTarget).get("cantidadPersonas"));
-    if (await ejecutar(`/api/admin/registros/${id}`, { method: "PATCH", body: { cantidadPersonas: cantidad } })) {
-      setEditandoCantidad(false);
-    }
+    const items = Object.entries(edicion ?? {}).map(([productoId, cantidad]) => ({ productoId, cantidad }));
+    if (await ejecutar(`/api/admin/registros/${id}`, { method: "PATCH", body: { items } })) setEdicion(null);
   }
 
   if (status === "pagado") {
     return (
-      <div className="space-y-4 bg-white p-4 shadow-[3px_3px_0_var(--ink)]">
+      <div className="space-y-4 bg-white p-4 rounded-2xl shadow-[0_0_0_1px_rgb(28_43_74/.15)]">
         <p className="border-l-8 border-emerald-600 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">Pago confirmado.</p>
 
-        <button type="button" disabled={enviando} onClick={() => { setMensaje(""); setEditandoCantidad(true); }} className="event-button-outline w-full">
-          Modificar número de entradas
-        </button>
+        {entregado ? (
+          <p className="event-note">El pedido ya fue entregado: no se puede modificar.</p>
+        ) : (
+          <button type="button" disabled={enviando} onClick={() => { setMensaje(""); setEdicion(cantidades); }} className="event-button-outline w-full">
+            Modificar pedido
+          </button>
+        )}
 
-        {editandoCantidad && createPortal(
-          <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto overscroll-contain bg-ink/75 p-4 [padding-bottom:max(1rem,env(safe-area-inset-bottom))] [padding-top:max(1rem,env(safe-area-inset-top))]" role="presentation" onKeyDown={(event) => { if (event.key === "Escape" && !enviando) setEditandoCantidad(false); }}>
-            <section role="dialog" aria-modal="true" aria-labelledby="titulo-modificar-entradas" className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto bg-white p-5 text-left text-ink shadow-brutal">
-              <button type="button" aria-label="Cerrar" disabled={enviando} onClick={() => { setMensaje(""); setEditandoCantidad(false); }} className="absolute right-3 top-3 grid h-10 w-10 place-items-center border-2 border-ink bg-white text-xl font-black">×</button>
+        {edicion && createPortal(
+          <div className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto overscroll-contain bg-ink/75 p-4 [padding-bottom:max(1rem,env(safe-area-inset-bottom))] [padding-top:max(1rem,env(safe-area-inset-top))]" role="presentation" onKeyDown={(event) => { if (event.key === "Escape" && !enviando) setEdicion(null); }}>
+            <section role="dialog" aria-modal="true" aria-labelledby="titulo-modificar-pedido" className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto bg-white p-5 text-left text-ink rounded-3xl">
+              <button type="button" aria-label="Cerrar" disabled={enviando} onClick={() => { setMensaje(""); setEdicion(null); }} className="absolute right-3 top-3 grid h-10 w-10 place-items-center border-2 border-ink bg-white text-xl font-black">×</button>
               <p className="event-kicker">Compra confirmada</p>
-              <h2 id="titulo-modificar-entradas" className="event-title mt-2 pr-10 text-2xl">Modificar número de entradas</h2>
-              <div className="mt-4 bg-cream p-4">
-                <span className="event-label">Cantidad actual</span>
-                <strong className="text-2xl">{cantidadPersonas}</strong>
-              </div>
+              <h2 id="titulo-modificar-pedido" className="event-title mt-2 pr-10 text-2xl">Modificar pedido</h2>
               <p className="mt-4 text-sm text-neutral-600">
-                Usa esta opción solo para corregir una compra ya confirmada. Al aumentar se generan QR nuevos; al reducir se anulan únicamente QR que todavía no fueron usados. Después de guardar, reenvía el correo al comprador.
+                Usa esta opción solo para corregir una compra ya confirmada. El comprador conserva el mismo QR y al escanearlo saldrá el pedido corregido. Después de guardar, reenvía el correo para que vea el cambio.
               </p>
               <form onSubmit={(event) => void ajustar(event)} className="mt-5 space-y-4 border-t-2 border-dashed border-ink/20 pt-5">
-                <label className="block">
-                  <span className="event-label">Nueva cantidad de entradas</span>
-                  <input autoFocus name="cantidadPersonas" type="number" min={1} max={20} required defaultValue={cantidadPersonas} className="event-input" />
-                </label>
+                <SelectorProductos productos={productos} cantidades={edicion} onCambio={setEdicion} />
+                <p className="flex justify-between bg-cream p-3 font-black"><span>Nuevo total</span><span>{moneda(totalCentimos(productos.map((producto) => ({ precio: producto.precio, cantidad: edicion[producto.id] ?? 0 }))))}</span></p>
                 {mensaje && <p className="border-l-4 border-event-red bg-red-50 p-3 text-sm text-red-700">{mensaje}</p>}
                 <div className="grid grid-cols-2 gap-3">
-                  <button type="button" disabled={enviando} onClick={() => { setMensaje(""); setEditandoCantidad(false); }} className="event-button-outline w-full">Cancelar</button>
-                  <button disabled={enviando} className="event-button-dark w-full">Guardar cambios</button>
+                  <button type="button" disabled={enviando} onClick={() => { setMensaje(""); setEdicion(null); }} className="event-button-outline w-full">Cancelar</button>
+                  <button disabled={enviando || contarPorciones(edicion) === 0} className="event-button-dark w-full">Guardar cambios</button>
                 </div>
               </form>
             </section>
@@ -90,7 +94,7 @@ export function AccionesRegistro({ id, status, cantidadPersonas, whatsapp, numer
           document.body,
         )}
 
-        <button disabled={enviando} onClick={() => void ejecutar(`/api/admin/registros/${id}/reenviar`)} className="event-button w-full bg-event-blue">Reenviar correo</button>
+        <button disabled={enviando} onClick={() => void ejecutar(`/api/admin/registros/${id}/reenviar`)} className="event-button w-full bg-event-green">Reenviar correo</button>
 
         {whatsapp && (
           <div className="space-y-2 border-t-2 border-dashed border-ink/20 pt-4">
@@ -100,12 +104,12 @@ export function AccionesRegistro({ id, status, cantidadPersonas, whatsapp, numer
             </a>
             <p className="text-xs text-neutral-600">
               {numeroWhatsapp
-                ? `Abre el chat con +${numeroWhatsapp} y el mensaje ya escrito con el enlace de cada entrada. WhatsApp no permite adjuntar la imagen desde un enlace.`
+                ? `Abre el chat con +${numeroWhatsapp} y el mensaje ya escrito con el enlace del vale. WhatsApp no permite adjuntar la imagen desde un enlace.`
                 : "El celular registrado no es un número marcable: WhatsApp abrirá el mensaje para que elijas el contacto."}
             </p>
           </div>
         )}
-        {mensaje && !editandoCantidad && <p className="border-l-4 border-event-red bg-red-50 p-3 text-sm text-red-700">{mensaje}</p>}
+        {mensaje && !edicion && <p className="border-l-4 border-event-red bg-red-50 p-3 text-sm text-red-700">{mensaje}</p>}
       </div>
     );
   }
@@ -113,7 +117,7 @@ export function AccionesRegistro({ id, status, cantidadPersonas, whatsapp, numer
   if (status !== "pendiente") return <p className="event-note">Este registro ya está {status}.</p>;
 
   return (
-    <div className="space-y-4 bg-white p-4 shadow-[3px_3px_0_var(--ink)]">
+    <div className="space-y-4 bg-white p-4 rounded-2xl shadow-[0_0_0_1px_rgb(28_43_74/.15)]">
       <button disabled={enviando} onClick={() => void ejecutar(`/api/admin/registros/${id}/confirmar`)} className="event-button w-full bg-emerald-700">Confirmar pago</button>
       <form onSubmit={rechazar} className="space-y-3 border-t-2 border-dashed border-ink/20 pt-4">
         <label className="block">

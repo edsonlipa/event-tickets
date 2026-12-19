@@ -11,7 +11,7 @@ export type FalloCorreo = {
 
 const ETIQUETA: Record<TipoCorreo, string> = {
   acuse: "confirmación de registro",
-  entradas: "entradas con QR",
+  entradas: "vale con QR",
   rechazo: "aviso de rechazo",
 };
 

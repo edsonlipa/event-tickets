@@ -1,11 +1,11 @@
 {
-  "name": "Control de acceso — Entradas",
-  "short_name": "Puerta",
-  "description": "Escáner de entradas del evento",
+  "name": "Control de entrega — Vales",
+  "short_name": "Entrega",
+  "description": "Escáner de vales del evento",
   "start_url": "/puerta/escaner",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#020617",
+  "background_color": "#1c2b4a",
+  "theme_color": "#1c2b4a",
   "icons": [{ "src": "/icons/puerta.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
