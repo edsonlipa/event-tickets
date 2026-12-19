@@ -430,7 +430,7 @@ Lugar confirmado: Fundo Las Tres Marías, con enlace al mapa (`evento.mapa_url`)
 
 Dirección del sitio: `https://event-tickets-inky.vercel.app`.
 
-Yape: 964197335, Joyce Alessandra Valdivia Paredes. Un solo QR por pedido.
+Yape: 935633409, Jacques Keith Araca Barahona. Un solo QR por pedido.
 Confirmado por Edson el 19/12/2026. No se definió tope por producto.
 
 ### Criterios de aceptación

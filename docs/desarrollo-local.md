@@ -93,7 +93,7 @@ todas las migraciones y luego `supabase/seed.sql`, que carga el evento
 elijen productos y cantidades, no una cantidad de entradas.
 
 `supabase/seed.sql` carga datos ficticios. El QR recibido está
-en `public/yape-qr.png` y la migración 0011 configura `evento.yape_qr_url`. El
+en `public/yape-qr-navidad.png` y la migración 0019 configura `evento.yape_qr_url`. El
 asset es un recorte directo, sin reescalado ni regeneración del patrón.
 
 ## Usuario administrador

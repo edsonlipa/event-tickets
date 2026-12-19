@@ -7,9 +7,9 @@ values (
   '2026-12-20 11:00:00-05',
   'Fundo Las Tres Marías',
   'https://maps.app.goo.gl/bC6KFBjzfiRq76BN7',
-  '964197335',
-  'Joyce Alessandra Valdivia Paredes',
-  '/yape-qr.png'
+  '935633409',
+  'Jacques Keith Araca Barahona',
+  '/yape-qr-navidad.png'
 )
 -- Cuando exista la migración con los datos reales, esa fila manda.
 on conflict do nothing;

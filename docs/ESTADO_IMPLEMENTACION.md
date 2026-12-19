@@ -62,13 +62,15 @@ Cerrar US-029. Pendiente, en orden:
    se pudieron cargar los productos») apareció una vez, no se pudo reproducir y no
    volvió a salir en la corrida final.
 2. Confirmado por Edson (19/12/2026): domingo 20/12/2026 11:00 a. m., Fundo Las Tres
-   Marías, Yape 964197335 (Joyce Alessandra Valdivia Paredes) y dirección
+   Marías, Yape 935633409 (Jacques Keith Araca Barahona) y dirección
    `https://event-tickets-inky.vercel.app`. No se definió tope por producto.
 3. Migraciones 0017 y 0018 aplicadas en producción el 19/12/2026 con autorización de
    Edson y releídas: 18 migraciones, fila `evento` y tres productos correctos, un
    administrador, RLS en todas las tablas, 0 policies, ninguna función ejecutable por
    anon y bucket privado.
-4. Pendiente tras el despliegue: compra de prueba real, correo recibido y escaneo en
+4. Pendiente: aplicar en producción el cambio de Yape (migración 0019 o su `update` desde
+   el SQL Editor). La 0018 cargó el destinatario anterior, 964197335; hasta aplicar la
+   0019 no se comparte el enlace. Después: compra de prueba real, correo recibido y escaneo en
    dos celulares (pasos 6 a 9 de «Salida de US-029» en `docs/RUNBOOK_PRODUCCION.md`).
 5. Hecho el 19/12/2026 por pedido de Edson: se eliminaron de producción las 196
    compras del evento anterior (4–6 de septiembre, hora de Lima), sus 303 entradas,

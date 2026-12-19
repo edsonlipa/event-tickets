@@ -16,7 +16,8 @@ casilla: pendiente hasta que alguien registre aquí la evidencia.
 
 - [x] Fecha y hora del evento: domingo 20 de diciembre de 2026, 11:00 a. m. (America/Lima).
 - [x] Lugar: Fundo Las Tres Marías (https://maps.app.goo.gl/bC6KFBjzfiRq76BN7).
-- [x] Quién recibe el Yape (confirmado por Edson: 964197335, Joyce Alessandra Valdivia Paredes): número, titular y QR (`public/yape-qr.png`). Escanear
+- [x] Quién recibe el Yape (indicado por Edson: 935633409, Jacques Keith Araca Barahona): número, titular y QR
+      (`public/yape-qr-navidad.png`). Falta aplicar la migración 0019 en producción. Escanear
       el QR con Yape y comprobar que coincide con número y titular.
 - [x] Dirección del sitio: `https://event-tickets-inky.vercel.app`.
 - [x] Tope de porciones por producto: no se definió ninguno. Se puede poner después en
