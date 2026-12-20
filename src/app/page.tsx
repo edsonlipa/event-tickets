@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { eventoFinalizado, formatearFechaHora } from "@/lib/fecha";
 import { listarProductos, type ProductoResumen } from "@/lib/pedido-data";
 import { PieDePagina } from "@/components/PieDePagina";
+import { correoSoporte } from "@/lib/contacto";
 
 export const dynamic = "force-dynamic";
 
@@ -23,13 +24,13 @@ export default async function Home() {
   }
 
   if (evento && eventoFinalizado(evento.fecha)) {
-    return <EventoFinalizado evento={evento} correoSoporte={process.env.EMAIL_REPLY_TO?.trim() || "arakado@illapasystems.com"} />;
+    return <EventoFinalizado evento={evento} correoSoporte={correoSoporte()} />;
   }
 
   if (evento && productos.length > 0) {
     return (
       <FormularioCompra
-        correoSoporte={process.env.EMAIL_REPLY_TO?.trim() || "arakado@illapasystems.com"}
+        correoSoporte={correoSoporte()}
         productos={productos.map(({ id, nombre, precio, disponible }) => ({ id, nombre, precio, disponible }))}
         evento={{ nombre: evento.nombre, fecha: formatearFechaHora(evento.fecha), lugar: evento.lugar, mapaUrl: evento.mapa_url, yapeNumero: evento.yape_numero, yapeTitular: evento.yape_titular, yapeQrUrl: evento.yape_qr_url }}
       />

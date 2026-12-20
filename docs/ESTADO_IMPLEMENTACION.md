@@ -37,7 +37,7 @@
 | Correo de rechazo | US-019 en progreso: el rechazo envía un correo automático con marco fijo y el motivo del admin escapado dentro; indica volver a comprar y contacto. Un fallo no revierte el rechazo y el cron lo reintenta desde `email_envios`, sin columnas nuevas. |
 | Código de operación tras rechazo | Comportamiento histórico de US-019 reemplazado por US-020: al no recopilar códigos nuevos, el correo orienta a adjuntar un comprobante claro en un registro nuevo. |
 | Retiro del código de operación | US-020 hecha localmente: migración 0016 hace que las compras nuevas no soliciten ni guarden el código; imagen y monto siguen obligatorios, los códigos históricos permanecen visibles y buscables, y formularios antiguos se aceptan ignorando el código. Aprobaron los 22 E2E, RLS anon, typecheck, lint y build. Falta aplicar 0016 en producción antes de desplegar la aplicación. |
-| Soporte del evento | US-021 pendiente: el correo definitivo es `arakado@illapasystems.com`. Debe configurarse como `EMAIL_REPLY_TO`, corregir el admin/documentación que todavía usa `illapa.pe` y confirmar el dominio web oficial sin romper QR emitidos. |
+| Soporte del evento | Desde el 19/12/2026 (decisión de Edson) el correo de ayuda es `admin@illapasystems.com`, definido en `src/lib/contacto.ts` para la página, los avisos y los correos; `EMAIL_REPLY_TO` lo reemplaza si está definida. Falta validar una respuesta real (US-021). |
 | Arte de la entrada (antecedente, reemplazada) | US-021 reemplazada por US-029; describía el marco de Open Championship: el correo y `/v/[token]` envían el marco oficial `Oficial redes` con el QR incrustado por `sharp` sobre `public/entrada-marco.png` (621×1080). El QR ocupa 366 px al 88% del recuadro para conservar la zona de silencio. 19,4 KB por entrada; el correo con dos pesa 55,4 kB. Verificado con `jsqr`, el decodificador del escáner. Falta la prueba en celulares reales. |
 | Almacenamiento tolerante | Corregido en compra (US-019) y puerta (US-023): `localStorage.setItem` lanza excepción con la cuota agotada o el almacenamiento bloqueado. En `FormularioCompra` vivía en un efecto y React desmontaba el formulario, que terminaba enviándose de forma nativa y recargando la página. En `Escaner` abortaba `procesar` antes de `mostrar()`, dejando al guardia sin respuesta. Toda escritura pasa ahora por ayudantes tolerantes y la puerta avisa en rojo que se anote a mano. |
 | Fallos de correo en el panel | US-025 hecha: el panel consultaba solo `email_enviado` y `email_error`, los del correo de entradas, así que una confirmación de registro fallida sobre una compra pendiente era invisible. Ahora cubre confirmación de registro, entradas y rechazo —este último desde `email_envios`—, marca la tarjeta en la grilla y en el detalle traduce la causa distinguiendo lo temporal de lo permanente, con el texto crudo del proveedor plegable. Sin reintento manual: el cron ya recupera los tres. `npm run datos:fallos-correo` carga ocho casos para revisarlo en local. |
@@ -63,14 +63,15 @@ Cerrar US-029. Pendiente, en orden:
    volvió a salir en la corrida final.
 2. Confirmado por Edson (19/12/2026): domingo 20/12/2026 11:00 a. m., Fundo Las Tres
    Marías, Yape 935633409 (Jacques Keith Araca Barahona) y dirección
-   `https://event-tickets-inky.vercel.app`. No se definió tope por producto.
+   `https://event-tickets-inky.vercel.app`. Topes indicados por Edson el 20/12/2026: Papa rellena 40, Torta 36; Chuletada sin tope
+   (migración 0020, probada en local; falta aplicarla en producción).
 3. Migraciones 0017 y 0018 aplicadas en producción el 19/12/2026 con autorización de
    Edson y releídas: 18 migraciones, fila `evento` y tres productos correctos, un
    administrador, RLS en todas las tablas, 0 policies, ninguna función ejecutable por
    anon y bucket privado.
-4. Pendiente: aplicar en producción el cambio de Yape (migración 0019 o su `update` desde
-   el SQL Editor). La 0018 cargó el destinatario anterior, 964197335; hasta aplicar la
-   0019 no se comparte el enlace. Después: compra de prueba real, correo recibido y escaneo en
+4. Yape cambiado en producción el 19/12/2026 por Edson desde el SQL Editor, con el mismo
+   `update` de la migración 0019, y releído en la página. La 0019 no figura en el
+   historial de migraciones; aplicarla después es inocuo. Pendiente: compra de prueba real, correo recibido y escaneo en
    dos celulares (pasos 6 a 9 de «Salida de US-029» en `docs/RUNBOOK_PRODUCCION.md`).
 5. Hecho el 19/12/2026 por pedido de Edson: se eliminaron de producción las 196
    compras del evento anterior (4–6 de septiembre, hora de Lima), sus 303 entradas,
@@ -120,7 +121,6 @@ US-029: faltan los datos por confirmar listados en «Siguiente paso». Los demá
 bloqueos de abajo son del evento anterior; los de puerta (dos celulares reales)
 vuelven a aplicar al evento nuevo.
 
-- Confirmar `EMAIL_REPLY_TO` definitivo.
 - La clasificación inicial de Outlook como correo no deseado queda aceptada y se
   seguirá observando en producción; no bloquea US-007.
 - Dos celulares reales y el dispositivo definitivo de los guardias para probar

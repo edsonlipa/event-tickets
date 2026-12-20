@@ -431,7 +431,7 @@ Lugar confirmado: Fundo Las Tres Marías, con enlace al mapa (`evento.mapa_url`)
 Dirección del sitio: `https://event-tickets-inky.vercel.app`.
 
 Yape: 935633409, Jacques Keith Araca Barahona. Un solo QR por pedido.
-Confirmado por Edson el 19/12/2026. No se definió tope por producto.
+Confirmado por Edson el 19/12/2026. Topes indicados por Edson el 20/12/2026: Papa rellena 40, Torta 36; Chuletada sin tope (migración 0020).
 
 ### Criterios de aceptación
 

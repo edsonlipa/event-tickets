@@ -7,6 +7,7 @@ import { urlEntrada } from "@/lib/entrada-url";
 import { formatearFechaHora } from "@/lib/fecha";
 import { CAMPOS_ITEMS, normalizarItems, obtenerVale } from "@/lib/pedido-data";
 import { generarQrEntrada } from "@/lib/qr";
+import { correoSoporte } from "@/lib/contacto";
 
 type ResultadoEnvio = { estado: "enviado" | "fallido" | "omitido"; error?: string };
 
@@ -27,11 +28,9 @@ function errorSeguro(error: unknown) {
 }
 
 function configuracionRemitente() {
-  const replyTo = process.env.EMAIL_REPLY_TO?.trim() || process.env.RESEND_REPLY_TO?.trim() || (process.env.NODE_ENV === "production" ? "" : "soporte@example.test");
-  if (!replyTo) throw new Error("Falta EMAIL_REPLY_TO.");
   return {
     from: process.env.EMAIL_FROM || process.env.RESEND_FROM || "Actividad Arakado <no-reply@illapasystems.com>",
-    replyTo,
+    replyTo: correoSoporte(),
   };
 }
 

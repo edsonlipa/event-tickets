@@ -105,7 +105,7 @@ El arte oficial de Open Championship ya no se usa; el diseño de la portada de c
 de este evento está pendiente. Funcionalmente, desde el día siguiente a
 `evento.fecha` en America/Lima, la portada muestra el
 agradecimiento y el contacto de `EMAIL_REPLY_TO` (respaldo:
-`arakado@illapasystems.com`). Se retiran formulario y datos Yape, y la API rechaza
+`admin@illapasystems.com`). Se retiran formulario y datos Yape, y la API rechaza
 compras nuevas con 409. No requiere migraciones ni cambiar variables para cerrar.
 
 Las URL `/v/[token]` conservan el vale y su QR como consulta histórica, con aviso de

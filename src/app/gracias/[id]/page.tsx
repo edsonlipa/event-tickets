@@ -3,12 +3,13 @@ import Link from "next/link";
 import { PieDePagina } from "@/components/PieDePagina";
 import { getDb } from "@/lib/db";
 import { sugerirCorreo } from "@/lib/dominio-correo";
+import { correoSoporte } from "@/lib/contacto";
 
 export const dynamic = "force-dynamic";
 
 export default async function GraciasPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const correoSoporte = process.env.EMAIL_REPLY_TO?.trim() || "arakado@illapasystems.com";
+  const correoAyuda = correoSoporte();
 
   // El correo se muestra aquí porque es la última oportunidad del comprador de
   // notar un error antes de esperar un mensaje que nunca va a llegar.
@@ -40,16 +41,16 @@ export default async function GraciasPage({ params }: { params: Promise<{ id: st
               <p role="alert" className="mt-3 rounded-xl border-2 border-event-red bg-white px-3 py-2 text-sm">
                 <strong className="block font-black">¿Escribiste bien tu correo?</strong>
                 Quizá quisiste poner <strong>{sugerido}</strong>. Si es así, escríbenos a{" "}
-                <a href={`mailto:${correoSoporte}`} className="font-bold text-event-green underline decoration-2 underline-offset-4">
-                  {correoSoporte}
+                <a href={`mailto:${correoAyuda}`} className="font-bold text-event-green underline decoration-2 underline-offset-4">
+                  {correoAyuda}
                 </a>{" "}
                 con tu código de registro para corregirlo.
               </p>
             ) : (
               <p className="mt-2 text-sm text-neutral-600">
                 Si no es tu correo, escríbenos a{" "}
-                <a href={`mailto:${correoSoporte}`} className="font-bold text-event-green underline decoration-2 underline-offset-4">
-                  {correoSoporte}
+                <a href={`mailto:${correoAyuda}`} className="font-bold text-event-green underline decoration-2 underline-offset-4">
+                  {correoAyuda}
                 </a>{" "}
                 con tu código de registro.
               </p>

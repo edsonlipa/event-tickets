@@ -2,7 +2,10 @@
 
 ## Estado
 
-Diseño creado el 3 de septiembre de 2026. Implementación pendiente.
+Diseño creado el 3 de septiembre de 2026 con `arakado@illapasystems.com`.
+Desde el 19/12/2026 (decisión de Edson) el correo de ayuda es `admin@illapasystems.com`,
+con respaldo único en `src/lib/contacto.ts`; donde abajo dice `arakado@`, rige la
+dirección nueva. Falta validar una respuesta real.
 
 ## Historia
 

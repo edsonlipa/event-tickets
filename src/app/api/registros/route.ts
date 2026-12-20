@@ -6,12 +6,13 @@ import { eventoFinalizado } from "@/lib/fecha";
 import { getDb } from "@/lib/db";
 import { enviarAcuseCompra } from "@/lib/mail";
 import { leerItems, MAX_PORCIONES, totalCentimos } from "@/lib/pedido";
+import { correoSoporte } from "@/lib/contacto";
 
 const MAX_ARCHIVO_BYTES = 5 * 1024 * 1024;
 const MAX_REGISTROS_POR_HORA = 5;
 const MIME_PERMITIDOS = new Set(["image/jpeg", "image/png", "image/webp"]);
 // Quien llega a estos errores probablemente ya yapeó: necesita a quién escribir.
-const yaPagaste = () => `Si ya yapeaste, escríbenos a ${process.env.EMAIL_REPLY_TO?.trim() || "arakado@illapasystems.com"} con tu comprobante.`;
+const yaPagaste = () => `Si ya yapeaste, escríbenos a ${correoSoporte()} con tu comprobante.`;
 const ERROR_GENERICO = "No pudimos procesar tu solicitud. Inténtalo nuevamente.";
 
 /** Error con un mensaje apto para el comprador y su código HTTP. */

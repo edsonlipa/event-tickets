@@ -17,11 +17,11 @@ casilla: pendiente hasta que alguien registre aquí la evidencia.
 - [x] Fecha y hora del evento: domingo 20 de diciembre de 2026, 11:00 a. m. (America/Lima).
 - [x] Lugar: Fundo Las Tres Marías (https://maps.app.goo.gl/bC6KFBjzfiRq76BN7).
 - [x] Quién recibe el Yape (indicado por Edson: 935633409, Jacques Keith Araca Barahona): número, titular y QR
-      (`public/yape-qr-navidad.png`). Falta aplicar la migración 0019 en producción. Escanear
+      (`public/yape-qr-navidad.png`). Cambiado en producción el 19/12/2026 y releído. Escanear
       el QR con Yape y comprobar que coincide con número y titular.
 - [x] Dirección del sitio: `https://event-tickets-inky.vercel.app`.
-- [x] Tope de porciones por producto: no se definió ninguno. Se puede poner después en
-      `productos.stock_maximo`.
+- [ ] Topes indicados por Edson el 20/12/2026: Papa rellena 40, Torta 36; Chuletada sin tope.
+      Aplicar la migración 0020 o su `update` desde el SQL Editor.
 - [x] Un solo vale QR por pedido (decisión de Edson, 19/12/2026).
 
 ### Pasos, en este orden
