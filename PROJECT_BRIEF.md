@@ -128,7 +128,8 @@ no sobrevender mientras el admin verifica. Si `aforo_maximo` es `null`, no hay t
 
 **Anti-abuso.** El endpoint es público y escribe en base de datos y Storage:
 
-- Rate limit por IP (registros por hora).
+- Rate limit por IP (registros por hora). **Retirado de la compra el 20/12/2026**: en el
+  evento muchas personas comparten el mismo wifi.
 - Límite de tamaño y tipo MIME por archivo (solo imágenes, máx. 5 MB).
 - Compresión de la imagen **en el cliente** antes de subir: las fotos de celular
   pesan 3–8 MB y con mala señal la subida falla. Redimensionar a ~1600px de lado
@@ -731,7 +732,7 @@ primero que se sacrifica si algo se atrasa.
 | Admin confirma pago sin validar monto completo | Media | Monto esperado y suma de comprobantes junto a las fotos (§7.3) |
 | Mismo comprobante usado en dos registros | Media | Revisión visual manual antes de confirmar; riesgo aceptado al retirar el código de operación (§7.6) |
 | Sobreventa por encima del aforo | Baja | Validación de aforo con reserva blanda de pendientes (§4.1) |
-| Spam en el formulario público llena BD y Storage | Baja | Rate limit por IP + límite de tamaño/MIME |
+| Spam en el formulario público llena BD y Storage | Baja | Límite de tamaño/MIME y rechazo desde `/admin` (sin rate limit por IP desde el 20/12/2026) |
 | El organizador no da abasto revisando ~250 comprobantes | Media | Hoja de contactos con confirmación en lote (§4.2) + regla de confirmar a diario |
 | Una falla transitoria del proveedor deja correos pendientes | Media | Cola de reintento con cron y claims atómicos; el pago no se bloquea y la búsqueda manual en puerta cubre contingencias (§4.3) |
 | El guardia con iPhone no encuentra cómo instalar la PWA | Baja | El link sin instalar funciona igual; mostrar el gesto en la prueba del día 6 |

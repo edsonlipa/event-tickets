@@ -120,7 +120,7 @@ export type PedidoDirecto = {
 };
 
 /**
- * Inserta un pedido saltándose la API (sin correo, sin rate limit). Pensado para
+ * Inserta un pedido saltándose la API (sin correo). Pensado para
  * preparar escenarios del panel, del correo y de entrega.
  */
 export async function insertarPedido(pedido: PedidoDirecto) {
@@ -261,7 +261,7 @@ export function compraMultipart(items: unknown, monto: number | string, extra: R
 export const MAILPIT = "http://127.0.0.1:55424";
 
 /**
- * Compra por la API pública con una IP nueva (para no tropezar con el rate limit).
+ * Compra por la API pública, con una IP distinta en cada llamada salvo que se indique.
  * Si el servidor la acepta, el pedido queda rastreado para la limpieza final.
  */
 export async function comprar(

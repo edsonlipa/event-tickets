@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 
 import { getDb } from "@/lib/db";
 
-export async function consumirRateLimit(alcance: "registro" | "reenviar" | "pin", clave: string, limite: number, ventana: string) {
+export async function consumirRateLimit(alcance: "reenviar" | "pin", clave: string, limite: number, ventana: string) {
   const claveHash = createHash("sha256").update(clave).digest("hex");
   const { data, error } = await getDb().rpc("consumir_rate_limit", {
     p_alcance: alcance,

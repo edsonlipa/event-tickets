@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
 import { NextResponse } from "next/server";
 
@@ -9,7 +9,6 @@ import { leerItems, MAX_PORCIONES, totalCentimos } from "@/lib/pedido";
 import { correoSoporte } from "@/lib/contacto";
 
 const MAX_ARCHIVO_BYTES = 5 * 1024 * 1024;
-const MAX_REGISTROS_POR_HORA = 5;
 const MIME_PERMITIDOS = new Set(["image/jpeg", "image/png", "image/webp"]);
 // Quien llega a estos errores probablemente ya yapeó: necesita a quién escribir.
 const yaPagaste = () => `Si ya yapeaste, escríbenos a ${correoSoporte()} con tu comprobante.`;
@@ -24,10 +23,6 @@ class ErrorCompra extends Error {
 
 function error(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
-}
-
-function hash(value: string) {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 function leerJson(valor: FormDataEntryValue | null): unknown {
@@ -83,18 +78,6 @@ export async function POST(request: Request) {
 
   if (archivos.some((archivo) => archivo.size > MAX_ARCHIVO_BYTES || !MIME_PERMITIDOS.has(archivo.type))) {
     return error("Cada comprobante debe ser una imagen JPG, PNG o WebP de hasta 5 MB.", 400);
-  }
-
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "sin-ip";
-  const { data: permitido, error: rateLimitError } = await db.rpc("consumir_rate_limit", {
-    p_alcance: "registro",
-    p_clave_hash: hash(ip),
-    p_limite: MAX_REGISTROS_POR_HORA,
-    p_ventana: "1 hour",
-  });
-  if (rateLimitError) return error(ERROR_GENERICO, 500);
-  if (!permitido) {
-    return error("Alcanzaste el límite de intentos. Inténtalo nuevamente más tarde.", 429);
   }
 
   // El cliente solo manda qué y cuánto: el precio sale siempre de la base.

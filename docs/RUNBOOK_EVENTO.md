@@ -101,6 +101,7 @@ posición y conectividad que habrá durante el evento.
 | Cámara falla | Recargar una vez y revisar permiso | Búsqueda manual; usar celular de reserva |
 | Correo no llegó | Buscar comprador y reenviar desde admin | Entregar vales solo tras verificar pago |
 | Pago pendiente | Organizador revisa comprobante y monto | Guardia no confirma pagos |
+| Muchos pedidos web falsos (agotan papas o tortas) | Rechazarlos en `/admin`: se liberan sus porciones | Responsable técnico repone el límite de compras por conexión, retirado el 20/12/2026 |
 | Servicio caído | Mantener cola offline y búsqueda precargada | Responsable técnico revisa Vercel/Supabase |
 | Celular sin batería | Conectar power bank | Reasignar fila al dispositivo de reserva |
 

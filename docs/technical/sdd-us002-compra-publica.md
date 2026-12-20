@@ -26,6 +26,8 @@ comprobantes de imagen, reserva de aforo y creación de registros pendientes.
 - Los límites por IP se guardan en `rate_limit_eventos`; se hashea la IP antes
   de persistirla. El consumo se hace en una función SQL con advisory lock para
   que solicitudes concurrentes no superen el límite por separar conteo e insert.
+  **Retirado de la compra el 20/12/2026** (ver `sdd-us029-venta-de-productos.md`); la
+  función y la tabla siguen en uso para el reenvío.
 
 ## Seguridad
 
@@ -48,4 +50,5 @@ externo: el código ya admite su asset, pero nunca genera uno sustituto.
 3. Una imagen grande se reduce a un máximo de 1600 px antes del request.
 4. Un archivo inválido o que siga excediendo 5 MiB es rechazado antes de Storage.
 5. Dos solicitudes concurrentes no superan el aforo.
-6. Más solicitudes que el límite horario por IP reciben HTTP 429.
+6. Varias compras seguidas desde la misma IP se aceptan (antes del 20/12/2026, la sexta
+   en una hora recibía HTTP 429).

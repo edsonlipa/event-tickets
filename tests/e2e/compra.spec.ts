@@ -638,14 +638,14 @@ test("el precio queda congelado en el pedido aunque cambie en productos", async 
   }
 });
 
-test("limita atómicamente el sexto registro de la misma IP", async ({ request }) => {
+test("acepta más de cinco compras seguidas desde la misma conexión", async ({ request }) => {
   const catalogo = await productos();
   const ip = ipUnica();
   const statuses: number[] = [];
-  for (let index = 0; index < 6; index += 1) {
+  for (let index = 0; index < 8; index += 1) {
     statuses.push((await comprar(request, itemsApi({ Torta: 1 }, catalogo), "5.00", { ip })).status);
   }
-  expect(statuses).toEqual([201, 201, 201, 201, 201, 429]);
+  expect(statuses).toEqual(Array(8).fill(201));
 });
 
 test("anon no lee ni escribe productos ni pedidos y no ejecuta las funciones", async () => {

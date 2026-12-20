@@ -67,6 +67,11 @@ cuando esté confirmado el Yape.
 - `crear_registro` y `ajustar_compra_pagada` se serializan con el bloqueo de la
   fila `evento`, de modo que dos compras simultáneas no superan el tope.
 - La vista de entrega sigue sin recibir email ni celular completo.
+- **La compra web no tiene rate limit por IP** (decisión de Edson, 20/12/2026). Antes
+  eran 5 por hora, y en el evento muchas personas comparten el mismo wifi: la sexta
+  quedaba bloqueada, quizá después de yapear. Riesgo aceptado: un bot puede crear
+  pedidos falsos que ocupan porciones hasta que se rechacen en `/admin`. Reenvío
+  (5 por hora por IP y 3 por correo) y PIN conservan su límite.
 
 ## Interfaz
 

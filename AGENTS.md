@@ -39,8 +39,9 @@ es histórico y no es una fuente de decisiones.
   la entrada y nunca la consume.
 - El pago y el correo son estados independientes. Un fallo de Nodemailer/Zoho o
   Resend no revierte la confirmación; se registra y queda disponible para reintento.
-- Toda entrada pública se valida otra vez en el servidor. Registros, reenvío y PIN
-  conservan rate limit persistente; el reenvío siempre responde de forma genérica.
+- Toda entrada pública se valida otra vez en el servidor. Reenvío y PIN conservan rate
+  limit persistente; la compra web no tiene, por decisión de Edson (20/12/2026). El
+  reenvío siempre responde de forma genérica.
 - La búsqueda y la vista de entrega no devuelven email ni celular completo. La
   precarga y cola offline son degradadas e idempotentes al sincronizar.
 - Se emite un solo vale QR por pedido, que entrega todo su contenido de una vez.

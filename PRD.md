@@ -124,7 +124,7 @@ impide que la `service_role key` termine en un bundle de cliente por accidente.
 
 | Método | Ruta | Acceso | Notas |
 |---|---|---|---|
-| `POST` | `/api/registros` | Público | Crea registro + comprobantes. Rate-limited. Valida aforo |
+| `POST` | `/api/registros` | Público | Crea registro + comprobantes. Sin rate limit desde el 20/12/2026 (§11). Valida aforo |
 | `POST` | `/api/reenviar` | Público | Rate-limited. **Respuesta genérica siempre** |
 | `POST` | `/api/admin/registros/[id]/confirmar` | Admin | Idempotente. Genera entradas + envía correo |
 | `POST` | `/api/admin/registros/[id]/rechazar` | Admin | Requiere `motivo` |
@@ -251,7 +251,7 @@ respecto al plan original.*
 - [ ] Panel con QR/número Yape y **monto exacto** calculado en vivo — **requiere el QR y el número del organizador, pedirlos antes del día 2**
 - [ ] `SubidaComprobantes`: compresión canvas a ~1600px, límite 5 MB, solo imágenes. **Un archivo alcanza** — a S/15 el máximo por compra es S/300 (§7.4 del brief); la tabla soporta N si aparece el caso
 - [ ] `POST /api/registros`: valida aforo (emitidas + pendientes recientes), inserta registro + comprobantes, sube a Storage
-- [ ] Rate limit por IP contra tabla Postgres
+- [ ] Rate limit por IP contra tabla Postgres — retirado de la compra el 20/12/2026 (§11)
 - [ ] `/gracias/[id]`
 
 - [ ] **Recon de señal en el local** (20 min, un celular, sin app): medir cobertura en la puerta y decidir si la precarga offline del día 5 es imprescindible o un extra
@@ -433,6 +433,9 @@ Dirección del sitio: `https://event-tickets-inky.vercel.app`.
 Yape: 935633409, Jacques Keith Araca Barahona. Un solo QR por pedido.
 Confirmado por Edson el 19/12/2026. Topes solo en la página de compra (Edson, 20/12/2026): Papa rellena 40, Torta 36; Chuletada sin tope
 (`TOPES_WEB` en `src/lib/pedido.ts`; el servidor no los valida).
+
+Sin límite de compras por conexión (Edson, 20/12/2026): en el evento muchas personas
+comparten el mismo wifi. Reenvío de correos y PIN conservan el suyo.
 
 ### Criterios de aceptación
 
