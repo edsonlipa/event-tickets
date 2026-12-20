@@ -7,6 +7,20 @@
 /** Tope por pedido. La base lo vuelve a comprobar en `crear_registro`. */
 export const MAX_PORCIONES = 20;
 
+/**
+ * Porciones que la página ofrece en total, contando pagadas y pendientes. Solo
+ * limita el formulario (decisión de Edson, 20/12/2026): el servidor no lo comprueba.
+ */
+const TOPES_WEB: Record<string, number> = { "Papa rellena": 40, Torta: 36 };
+
+/** Lo que el formulario deja elegir: el menor entre el tope de la base y el de la página. */
+export function disponibleEnWeb(producto: { nombre: string; disponible: number | null; confirmadas: number; porValidar: number }) {
+  const tope = TOPES_WEB[producto.nombre];
+  if (tope === undefined) return producto.disponible;
+  const quedan = Math.max(0, tope - producto.confirmadas - producto.porValidar);
+  return producto.disponible === null ? quedan : Math.min(quedan, producto.disponible);
+}
+
 export type ItemPedido = { nombre: string; cantidad: number };
 
 /** Los importes se suman en céntimos para no arrastrar errores de coma flotante. */

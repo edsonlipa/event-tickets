@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 import {
-  actualizarProducto, clienteAnon, comprar, comprometidas, compraMultipart, db, evento, fijarFechaEvento,
+  actualizarProducto, borrarRegistros, clienteAnon, comprar, comprometidas, compraMultipart, db, evento, fijarFechaEvento,
   formularioConPagos, fotoTablas, guardarProductos, insertarPedido, ipUnica, itemsApi, itemsDe, limpiar, PNG_MINIMO, productos, rastrear, valesDe, valeVigente,
 } from "../helpers/datos";
 
@@ -583,6 +583,32 @@ test("muestra «Agotado» y avisa cuando solo queda lo que ya elegiste", async (
   } finally {
     await actualizarProducto(catalogo.Chuletada.id, { stock_maximo: null });
     await actualizarProducto(catalogo.Torta.id, { stock_maximo: null });
+  }
+});
+
+test("la página deja de ofrecer un producto al llegar a su tope web y el servidor no lo limita", async ({ page, request }) => {
+  const catalogo = await productos();
+  const creados: string[] = [];
+  try {
+    for (const [nombre, tope] of [["Papa rellena", 38], ["Torta", 36]] as const) {
+      for (let faltan = tope - (await comprometidas(catalogo[nombre].id)); faltan > 0; faltan -= 20) {
+        creados.push((await insertarPedido({ nombre: "Tope web", items: { [nombre]: Math.min(20, faltan) } })).id);
+      }
+    }
+    await page.goto("/");
+    await expect(page.locator("li").filter({ hasText: "Torta" }).getByText("Agotado")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Agregar Torta" })).toBeDisabled();
+    const papa = page.getByRole("button", { name: "Agregar Papa rellena" });
+    await papa.click();
+    await papa.click();
+    await expect(papa).toBeDisabled();
+    await expect(page.getByLabel("Cantidad de Papa rellena")).toHaveText("2");
+    await expect(page.getByRole("button", { name: "Agregar Chuletada" })).toBeEnabled();
+    const directa = await comprar(request, itemsApi({ Torta: 1 }, catalogo), "5.00");
+    expect(directa.status).toBe(201);
+    creados.push(directa.cuerpo.id!);
+  } finally {
+    await borrarRegistros(creados);
   }
 });
 

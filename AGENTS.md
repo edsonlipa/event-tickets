@@ -48,7 +48,9 @@ es histórico y no es una fuente de decisiones.
   `productos`; el servidor calcula el total y el precio se congela en
   `registro_items` al comprar.
 - El tope es por producto (`stock_maximo`, `null` = sin tope) y cuenta las
-  porciones de los pedidos pagados y de todos los pendientes.
+  porciones de los pedidos pagados y de todos los pendientes. Aparte, la página de
+  compra tiene topes propios (`TOPES_WEB` en `src/lib/pedido.ts`) que solo limitan el
+  formulario: ni el servidor ni la base los validan, por decisión de Edson.
 - Ajustar una compra pagada conserva su QR y solo cambia el contenido; un pedido
   ya entregado no se modifica.
 - Los tiempos se almacenan como `timestamptz` y se presentan en `America/Lima`.

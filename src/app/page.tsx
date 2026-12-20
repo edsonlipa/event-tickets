@@ -2,6 +2,7 @@ import { EventoFinalizado } from "@/components/EventoFinalizado";
 import { FormularioCompra } from "@/components/FormularioCompra";
 import { getDb } from "@/lib/db";
 import { eventoFinalizado, formatearFechaHora } from "@/lib/fecha";
+import { disponibleEnWeb } from "@/lib/pedido";
 import { listarProductos, type ProductoResumen } from "@/lib/pedido-data";
 import { PieDePagina } from "@/components/PieDePagina";
 import { correoSoporte } from "@/lib/contacto";
@@ -31,7 +32,7 @@ export default async function Home() {
     return (
       <FormularioCompra
         correoSoporte={correoSoporte()}
-        productos={productos.map(({ id, nombre, precio, disponible }) => ({ id, nombre, precio, disponible }))}
+        productos={productos.map((producto) => ({ id: producto.id, nombre: producto.nombre, precio: producto.precio, disponible: disponibleEnWeb(producto) }))}
         evento={{ nombre: evento.nombre, fecha: formatearFechaHora(evento.fecha), lugar: evento.lugar, mapaUrl: evento.mapa_url, yapeNumero: evento.yape_numero, yapeTitular: evento.yape_titular, yapeQrUrl: evento.yape_qr_url }}
       />
     );

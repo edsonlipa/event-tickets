@@ -63,8 +63,8 @@ Cerrar US-029. Pendiente, en orden:
    volvió a salir en la corrida final.
 2. Confirmado por Edson (19/12/2026): domingo 20/12/2026 11:00 a. m., Fundo Las Tres
    Marías, Yape 935633409 (Jacques Keith Araca Barahona) y dirección
-   `https://event-tickets-inky.vercel.app`. Topes indicados por Edson el 20/12/2026: Papa rellena 40, Torta 36; Chuletada sin tope
-   (migración 0020, probada en local; falta aplicarla en producción).
+   `https://event-tickets-inky.vercel.app`. Topes solo en la página de compra (Edson, 20/12/2026): Papa rellena 40, Torta 36; Chuletada sin tope
+   (`TOPES_WEB` en `src/lib/pedido.ts`; el servidor y la base no los validan).
 3. Migraciones 0017 y 0018 aplicadas en producción el 19/12/2026 con autorización de
    Edson y releídas: 18 migraciones, fila `evento` y tres productos correctos, un
    administrador, RLS en todas las tablas, 0 policies, ninguna función ejecutable por

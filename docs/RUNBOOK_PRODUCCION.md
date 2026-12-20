@@ -20,8 +20,8 @@ casilla: pendiente hasta que alguien registre aquí la evidencia.
       (`public/yape-qr-navidad.png`). Cambiado en producción el 19/12/2026 y releído. Escanear
       el QR con Yape y comprobar que coincide con número y titular.
 - [x] Dirección del sitio: `https://event-tickets-inky.vercel.app`.
-- [ ] Topes indicados por Edson el 20/12/2026: Papa rellena 40, Torta 36; Chuletada sin tope.
-      Aplicar la migración 0020 o su `update` desde el SQL Editor.
+- [x] Topes solo en la página de compra (Edson, 20/12/2026): Papa rellena 40, Torta 36; Chuletada sin tope.
+      Se cambian en `TOPES_WEB` (`src/lib/pedido.ts`) y requieren volver a desplegar.
 - [x] Un solo vale QR por pedido (decisión de Edson, 19/12/2026).
 
 ### Pasos, en este orden

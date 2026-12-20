@@ -129,3 +129,13 @@ test("leerItems rechaza listas de más de 50 elementos", () => {
   assert.equal(leerItems([...demasiados, { productoId: TORTA, cantidad: 1 }]), null);
   assert.equal(leerItems(demasiados.slice(0, 50)), null, "50 líneas en cero siguen sin ser un pedido");
 });
+
+test("la página ofrece 40 papas y 36 tortas en total, contando pagadas y pendientes", () => {
+  const base = { disponible: null, confirmadas: 0, porValidar: 0 };
+  assert.equal(pedido.disponibleEnWeb({ ...base, nombre: "Papa rellena" }), 40);
+  assert.equal(pedido.disponibleEnWeb({ ...base, nombre: "Papa rellena", confirmadas: 30, porValidar: 8 }), 2);
+  assert.equal(pedido.disponibleEnWeb({ ...base, nombre: "Torta", confirmadas: 36 }), 0);
+  assert.equal(pedido.disponibleEnWeb({ ...base, nombre: "Torta", confirmadas: 50 }), 0);
+  assert.equal(pedido.disponibleEnWeb({ ...base, nombre: "Chuletada", confirmadas: 500 }), null);
+  assert.equal(pedido.disponibleEnWeb({ ...base, nombre: "Torta", disponible: 3 }), 3);
+});
