@@ -8,16 +8,16 @@
 export const MAX_PORCIONES = 20;
 
 /**
- * Porciones que la página ofrece en total, contando pagadas y pendientes. Solo
+ * Porciones que la página ofrece en total, contando pagadas, pendientes y las de caja. Solo
  * limita el formulario (decisión de Edson, 20/12/2026): el servidor no lo comprueba.
  */
 const TOPES_WEB: Record<string, number> = { "Papa rellena": 40, Torta: 36 };
 
 /** Lo que el formulario deja elegir: el menor entre el tope de la base y el de la página. */
-export function disponibleEnWeb(producto: { nombre: string; disponible: number | null; confirmadas: number; porValidar: number }) {
+export function disponibleEnWeb(producto: { nombre: string; disponible: number | null; confirmadas: number; porValidar: number; enCaja?: number }) {
   const tope = TOPES_WEB[producto.nombre];
   if (tope === undefined) return producto.disponible;
-  const quedan = Math.max(0, tope - producto.confirmadas - producto.porValidar);
+  const quedan = Math.max(0, tope - producto.confirmadas - producto.porValidar - (producto.enCaja ?? 0));
   return producto.disponible === null ? quedan : Math.min(quedan, producto.disponible);
 }
 

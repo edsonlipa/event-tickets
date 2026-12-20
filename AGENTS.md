@@ -51,6 +51,11 @@ es histórico y no es una fuente de decisiones.
   porciones de los pedidos pagados y de todos los pendientes. Aparte, la página de
   compra tiene topes propios (`TOPES_WEB` en `src/lib/pedido.ts`) que solo limitan el
   formulario: ni el servidor ni la base los validan, por decisión de Edson.
+- La venta en caja (`/caja`, US-030) vive en `ventas_caja`, aparte de `registros`: nace
+  pagada y por entregar, sin comprobante, correo ni QR. Es idempotente por `id`, resta de
+  lo que ofrece la web y su falla nunca detiene la compra web ni el escáner.
+- El cliente de caja recoge con el `numero` de su venta, desde 1 y sin saltos; el escáner
+  lista las pendientes en ese orden.
 - Ajustar una compra pagada conserva su QR y solo cambia el contenido; un pedido
   ya entregado no se modifica.
 - Los tiempos se almacenan como `timestamptz` y se presentan en `America/Lima`.

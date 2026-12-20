@@ -481,3 +481,25 @@ Cada criterio se verifica recargando y releyendo desde la base.
 
 Diseño visual definitivo del vale y de la portada (primero lo funcional, decisión
 de Edson del 19/12/2026), pasarela de pago y devoluciones.
+
+## 12. Venta en caja — US-030
+
+Diseño y contrato en [docs/technical/sdd-us030-venta-en-caja.md](./docs/technical/sdd-us030-venta-en-caja.md).
+El vendedor entra a `/caja` con el PIN de `/puerta`, arma el pedido y cobra en
+efectivo o Yape. La venta nace pagada y por entregar, y el cliente recoge con su número.
+
+### Criterios de aceptación
+
+1. Una venta guarda sus productos con precio congelado, el medio de pago, el total
+   calculado por el servidor y un número corto que empieza en 1 y no salta.
+2. Puede llevar una nota opcional, que se ve al entregar. No pide datos del cliente.
+3. Repetir un envío, también a la vez, no duplica la venta.
+4. Cada venta se entrega una sola vez, aunque dos celulares lo intenten juntos.
+5. Lo vendido en caja baja lo que ofrece la página de compra; anular lo devuelve.
+6. La caja avisa cuando se pasa del tope y no impide vender.
+7. Una venta se anula una sola vez y sale de los totales, sin borrarse.
+8. Sin PIN no se lee ni se registra nada; anon no accede a las tablas ni funciones.
+9. Una falla de la caja no detiene la compra web, el panel ni el escáner.
+10. El escáner lista las ventas por recoger en orden de número y las entrega, también
+    sin conexión.
+11. El panel muestra efectivo, Yape, total y cada venta con su número y estado.

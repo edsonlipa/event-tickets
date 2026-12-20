@@ -13,25 +13,41 @@ export type ProductoResumen = {
   confirmadas: number;
   entregadas: number;
   porValidar: number;
+  /** Porciones vendidas en caja, sin anuladas: es la misma comida. */
+  enCaja: number;
 };
 
+/** Si falla se cuenta 0: la compra web no puede caerse por la caja. */
+async function porcionesEnCaja() {
+  try {
+    const { data, error } = await getDb().rpc("porciones_venta_caja");
+    if (error) throw error;
+    return new Map(((data ?? []) as Array<{ producto_id: string; vendidas: number }>).map((fila) => [fila.producto_id, Number(fila.vendidas)]));
+  } catch (error) {
+    console.error("No se pudieron cargar las porciones vendidas en caja; se usa 0.", error);
+    return new Map<string, number>();
+  }
+}
+
 export async function listarProductos(): Promise<ProductoResumen[]> {
-  const { data, error } = await getDb().rpc("resumen_productos");
+  const [{ data, error }, vendidas] = await Promise.all([getDb().rpc("resumen_productos"), porcionesEnCaja()]);
   if (error) throw new Error("No se pudieron cargar los productos.");
   return ((data ?? []) as Array<Record<string, unknown>>).map((fila) => {
     const stockMaximo = fila.stock_maximo === null ? null : Number(fila.stock_maximo);
     const confirmadas = Number(fila.confirmadas);
     const porValidar = Number(fila.por_validar);
+    const enCaja = vendidas.get(String(fila.id)) ?? 0;
     return {
       id: String(fila.id),
       nombre: String(fila.nombre),
       precio: Number(fila.precio),
       activo: Boolean(fila.activo),
-      disponible: stockMaximo === null ? null : Math.max(0, stockMaximo - confirmadas - porValidar),
+      disponible: stockMaximo === null ? null : Math.max(0, stockMaximo - confirmadas - porValidar - enCaja),
       stockMaximo,
       confirmadas,
       entregadas: Number(fila.entregadas),
       porValidar,
+      enCaja,
     };
   });
 }

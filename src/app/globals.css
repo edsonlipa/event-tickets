@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Pantallas bajas: celular horizontal, ventana pequeña o zoom alto. */
+@custom-variant bajo (@media (max-height: 600px));
+
 :root {
   /* Colores tomados del banner de la Actividad Navideña. */
   --background: #fffcf3;

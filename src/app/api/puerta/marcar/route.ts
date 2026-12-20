@@ -14,7 +14,11 @@ export async function POST(request: Request) {
   if (tokens.length === 0 || tokens.length > 100 || tokens.length !== recibidos.length) return NextResponse.json({ error: "QR inválido." }, { status: 400 });
   const resultados = [];
   for (const token of tokens) {
-    const { data, error } = await getDb().rpc("marcar_entrada", { p_id: token, p_usado_por: sesion.dispositivo });
+    let { data, error } = await getDb().rpc("marcar_entrada", { p_id: token, p_usado_por: sesion.dispositivo });
+    // Si no es un vale web, puede ser una venta en caja tocada en la lista del escáner.
+    if (!error && (data?.[0]?.resultado ?? "no_existe") === "no_existe") {
+      ({ data, error } = await getDb().rpc("entregar_venta_caja", { p_id: token, p_entregada_por: sesion.dispositivo }));
+    }
     if (error) return NextResponse.json({ error: "No se pudo validar el vale." }, { status: 500 });
     resultados.push({ token, ...(data?.[0] ?? { resultado: "no_existe" }) });
   }

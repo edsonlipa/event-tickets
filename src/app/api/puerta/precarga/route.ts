@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { obtenerSesionPuerta } from "@/lib/auth-puerta";
+import { ventasPorEntregar } from "@/lib/caja-data";
 import { getDb } from "@/lib/db";
 import { CAMPOS_ITEMS, normalizarItems } from "@/lib/pedido-data";
 
@@ -28,14 +29,27 @@ async function leerVales() {
   }
 }
 
+// Una falla de la caja no puede dejar al escáner sin los vales de la web.
+async function leerVentasCaja() {
+  try {
+    return (await ventasPorEntregar()).map((venta) => ({ token: venta.id, pedido: venta.items, nombreComprador: `Venta n.º ${venta.numero}${venta.nota ? ` · ${venta.nota}` : ""}`, numero: venta.numero, nota: venta.nota, usado: false, ingresoAt: null }));
+  } catch (error) {
+    console.error("No se pudieron cargar las ventas en caja por recoger.", error);
+    return [];
+  }
+}
+
 export async function GET() {
   if (!(await obtenerSesionPuerta())) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  const vales = await leerVales();
+  const [vales, ventas] = await Promise.all([leerVales(), leerVentasCaja()]);
   if (!vales) return NextResponse.json({ error: "No se pudo preparar la lista." }, { status: 500 });
-  return NextResponse.json({ entradas: vales.map((vale) => {
+  const entradas = vales.map((vale) => {
     const relacion = vale.registros as unknown as Compra | Compra[] | null;
     const compra = Array.isArray(relacion) ? relacion[0] : relacion;
     const pedido = normalizarItems(compra?.registro_items).map(({ nombre, cantidad }) => ({ nombre, cantidad }));
     return { token: vale.id, pedido, nombreComprador: compra?.nombre_pagador, usado: vale.usado, ingresoAt: vale.usado_at };
-  }) });
+  });
+  // Las ventas en caja viajan como un vale más, con su `numero`: el escáner las entrega
+  // por el mismo camino, también sin conexión.
+  return NextResponse.json({ entradas: [...entradas, ...ventas] });
 }

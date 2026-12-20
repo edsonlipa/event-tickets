@@ -74,6 +74,23 @@ posición y conectividad que habrá durante el evento.
 3. Hacer un escaneo de control; anular esa entrada de prueba si corresponde.
 4. Dividir filas y dispositivos según el número de puertas confirmado.
 
+## Venta en caja — `/caja`
+
+- [ ] Abrir `/caja` en el celular del vendedor e ingresar el PIN de entrega. Necesita
+      internet.
+- [ ] Tocar los productos, escribir una nota si hace falta («sin ají») y tocar **Efectivo** o
+      **Yape**. Con Yape, el cliente escanea el QR de la pantalla; comprobar el yapeo.
+- [ ] Tocar **Pago recibido** y decirle al cliente su número de venta.
+- [ ] Para entregar, buscar ese número en «Por recoger», bajo la cámara del escáner, y
+      tocar **Entregar**. La lista se actualiza sola cada 15 segundos. También se puede
+      desde «Por entregar» en `/caja`.
+- [ ] Si falla la conexión, volver a tocar **Pago recibido**: no se duplica. Si se tocó
+      «Volver», mirar «Por entregar» antes de cobrar otra vez.
+- [ ] Un error se corrige con **Anular** y una venta nueva.
+- [ ] «Quedan» incluye lo pedido en la web aunque falte validarlo. «Agotado según el
+      sistema» no impide vender: manda la comida que hay.
+- [ ] Al cierre, comparar el efectivo y los yapeos con los totales de `/caja` o del panel.
+
 ## Contingencias
 
 | Situación | Acción inmediata | Escalamiento |
